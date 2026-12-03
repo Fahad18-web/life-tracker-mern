@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -21,10 +20,12 @@ import {
 } from 'lucide-react';
 import { fetchEntryDate, saveEntry } from '../api/entriesAPI';
 import { fetchCustomHabits } from '../api/customHabitsAPI';
+import { fetchHabitSchedules } from '../api/habitSchedulesAPI';
 import { useNotification } from '../contexts/NotificationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { getDateKey, normalizeTimeZone } from '../utils/dateKey';
 import ReplacementCoach from '../components/log/ReplacementCoach';
+import { getTodayStatus } from '../utils/habitSchedule';
 
 const INITIAL_GOOD = {
   morning: false,
@@ -104,7 +105,7 @@ function scoreColor(score) {
   return 'text-[var(--color-danger)]';
 }
 
-function HabitChip({ active, bad = false, onClick, children }) {
+function HabitChip({ active, bad = false, hint = '', onClick, children }) {
   return (
     <button
       type="button"
@@ -118,8 +119,16 @@ function HabitChip({ active, bad = false, onClick, children }) {
           : 'border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text)]'
       }`}
     >
-      <span className="flex min-w-0 items-center gap-2.5">
-        {children}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex min-w-0 items-center gap-2.5">
+          {children}
+        </span>
+
+        {hint && (
+          <span className="pl-[1.65rem] text-[11px] font-normal opacity-70">
+            {hint}
+          </span>
+        )}
       </span>
 
       {active && (
@@ -144,6 +153,9 @@ export default function Log() {
   const [notes, setNotes] = useState('');
   const [customHabits, setCustomHabits] = useState([]);
   const [customStates, setCustomStates] = useState({});
+  // Schedules of the built-in good habits. Empty when unavailable, which means
+  // every habit is treated as daily and no hint is shown.
+  const [builtInSchedules, setBuiltInSchedules] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [existingId, setExistingId] = useState(null);
@@ -165,10 +177,17 @@ export default function Log() {
     try {
       setLoading(true);
 
-      const [habitsRes, entryRes] = await Promise.allSettled([
+      const [habitsRes, entryRes, schedulesRes] = await Promise.allSettled([
         fetchCustomHabits(),
-        fetchEntryDate(today)
+        fetchEntryDate(today),
+        fetchHabitSchedules()
       ]);
+
+      setBuiltInSchedules(
+        schedulesRes.status === 'fulfilled'
+          ? schedulesRes.value.data.schedules || {}
+          : {}
+      );
 
       const habits =
         habitsRes.status === 'fulfilled'
@@ -323,6 +342,7 @@ export default function Log() {
               <HabitChip
                 key={key}
                 active={good[key]}
+                hint={getTodayStatus(builtInSchedules[key]?.schedule, today).text}
                 onClick={() => toggleGood(key)}
               >
                 <Icon className="h-4 w-4 shrink-0 opacity-80" />
@@ -345,6 +365,7 @@ export default function Log() {
                 <HabitChip
                   key={h._id}
                   active={!!customStates[h._id]}
+                  hint={getTodayStatus(h.schedule, today).text}
                   onClick={() => toggleCustom(h._id)}
                 >
                   <span className="text-base leading-none">{h.emoji}</span>

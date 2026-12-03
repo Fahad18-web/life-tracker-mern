@@ -1,5 +1,10 @@
 const Entry = require('../models/Entry');
 const AppError = require('../utils/AppError');
+const {
+  isValidDateString,
+  getTodayInTimeZone,
+  normalizeTimeZone
+} = require('../utils/dateUtils');
 
 class EntriesService {
   async getEntries(userId, { page = 1, limit = 30 }) {
@@ -27,11 +32,29 @@ class EntriesService {
     return entry; // null if not found
   }
 
-  async saveEntry(userId, data) {
+  /**
+   * @param {string} userId
+   * @param {object} data      request body
+   * @param {object} [options]
+   * @param {string} [options.timeZone] user's IANA timezone (falls back to Asia/Karachi)
+   * @param {Date}   [options.now]      injectable clock for tests
+   */
+  async saveEntry(userId, data, { timeZone, now = new Date() } = {}) {
     const { date, good, bad, mood, notes, customHabits = [] } = data;
 
     if (!date || !mood) {
       throw new AppError('Date and mood are required', 400);
+    }
+
+    if (typeof date !== 'string' || !isValidDateString(date)) {
+      throw new AppError('Valid date (YYYY-MM-DD) is required', 400);
+    }
+
+    // YYYY-MM-DD strings compare correctly as text. "Today" is the user's
+    // calendar day, never the server's or UTC's.
+    const today = getTodayInTimeZone(normalizeTimeZone(timeZone), now);
+    if (date > today) {
+      throw new AppError('Entries cannot be saved for a future date', 400);
     }
 
     let entry = await Entry.findOne({ userId, date });

@@ -47,7 +47,7 @@ export function buildStreakRecovery({
       target: RECOVERY_TARGET,
       title: 'Start a 3-day comeback',
       message:
-        'You missed a day (or more). That is okay. Log today to begin a short comeback — no guilt, just show up.'
+        'You have not logged for a day (or more). That is okay. Log today to begin a short comeback — no guilt, just show up.'
     };
   }
 

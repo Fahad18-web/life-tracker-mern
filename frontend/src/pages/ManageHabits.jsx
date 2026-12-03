@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import {
   Plus,
@@ -8,10 +7,21 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
-  Clock3
+  Clock3,
+  CalendarClock
 } from 'lucide-react';
 import { useCustomHabits } from '../hooks/useCustomHabits';
+import { useHabitSchedules } from '../hooks/useHabitSchedules';
 import { useNotification } from '../contexts/NotificationContext';
+import ScheduleEditor from '../components/ScheduleEditor';
+import HabitScheduleRow from '../components/HabitScheduleRow';
+import { GOOD_HABITS } from '../utils/habitCatalog';
+import {
+  DEFAULT_SCHEDULE_FORM,
+  SCHEDULE_TYPES,
+  scheduleFromForm,
+  validateScheduleForm
+} from '../utils/habitSchedule';
 
 const EMOJI_SUGGESTIONS = {
   good: ['🌅', '🏃', '📖', '🤲', '💻', '😴', '🥗', '💧', '🎯', '📝', '🧘', '🚶', '🌿', '⭐', '🎵', '🏋️'],
@@ -19,10 +29,23 @@ const EMOJI_SUGGESTIONS = {
 };
 
 export default function ManageHabits() {
-  const { habits, loading, saving, addHabit, removeHabit } = useCustomHabits();
+  const {
+    habits, loading, saving, scheduleSavingId,
+    addHabit, removeHabit, saveSchedule: saveCustomSchedule
+  } = useCustomHabits();
+  const {
+    schedules: builtInSchedules,
+    loading: builtInLoading,
+    savingKey: builtInSavingKey,
+    saveSchedule: saveBuiltInSchedule
+  } = useHabitSchedules();
   const { reminderTime, updateReminderTime } = useNotification();
 
   const [form, setForm] = useState({ name: '', emoji: '⭐', type: 'good' });
+  const [scheduleForm, setScheduleForm] = useState({
+    ...DEFAULT_SCHEDULE_FORM,
+    days: [...DEFAULT_SCHEDULE_FORM.days]
+  });
   const [deleteId, setDeleteId] = useState(null);
 
   const goodHabits = habits.filter((h) => h.type === 'good');
@@ -32,8 +55,21 @@ export default function ManageHabits() {
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    const ok = await addHabit(form);
-    if (ok) setForm({ name: '', emoji: '⭐', type: 'good' });
+
+    // Only good habits can be scheduled. "Every day" is the default and is sent
+    // as nothing, so a plain habit is created exactly as before.
+    let schedule;
+    if (form.type === 'good') {
+      const chosen = scheduleFromForm(scheduleForm);
+      if (!chosen) return;
+      if (chosen.type !== SCHEDULE_TYPES.DAILY) schedule = chosen;
+    }
+
+    const ok = await addHabit({ ...form, schedule });
+    if (ok) {
+      setForm({ name: '', emoji: '⭐', type: 'good' });
+      setScheduleForm({ ...DEFAULT_SCHEDULE_FORM, days: [...DEFAULT_SCHEDULE_FORM.days] });
+    }
   };
 
   const handleDelete = async (id) => {
@@ -181,6 +217,20 @@ export default function ManageHabits() {
               </div>
             </div>
 
+            {form.type === 'good' && (
+              <div>
+                <p className="mb-2 text-sm font-medium text-[var(--color-text-secondary)]">
+                  How often
+                </p>
+                <ScheduleEditor
+                  value={scheduleForm}
+                  onChange={setScheduleForm}
+                  disabled={saving}
+                  idPrefix="new-habit"
+                />
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="habit-name"
@@ -204,7 +254,12 @@ export default function ManageHabits() {
 
                 <button
                   type="submit"
-                  disabled={saving || !canAddMore || !form.name.trim()}
+                  disabled={
+                    saving ||
+                    !canAddMore ||
+                    !form.name.trim() ||
+                    (form.type === 'good' && Boolean(validateScheduleForm(scheduleForm)))
+                  }
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--color-brand-600)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-500)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" />
@@ -285,9 +340,21 @@ export default function ManageHabits() {
                             {h.emoji}
                           </span>
 
-                          <span className="min-w-0 flex-1 text-sm font-medium text-[var(--color-text)]">
-                            {h.name}
-                          </span>
+                          <div className="min-w-0 flex-1">
+                            <span className="text-sm font-medium text-[var(--color-text)]">
+                              {h.name}
+                            </span>
+
+                            {h.type === 'good' && (
+                              <HabitScheduleRow
+                                idPrefix={`custom-${h._id}`}
+                                schedule={h.schedule}
+                                upcomingSchedule={h.upcomingSchedule}
+                                saving={scheduleSavingId === h._id}
+                                onSave={(next) => saveCustomSchedule(h._id, next)}
+                              />
+                            )}
+                          </div>
 
                           <button
                             type="button"
@@ -308,6 +375,53 @@ export default function ManageHabits() {
           )}
         </section>
       </div>
+
+      {/* Built-in habit schedules */}
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/10">
+            <CalendarClock className="h-5 w-5 text-[var(--color-brand-400)]" />
+          </div>
+
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--color-text)]">
+              Schedules for your core habits
+            </h2>
+            <p className="text-xs text-[var(--color-text-muted)]">
+              Choose which days each habit is expected. Other days are never counted as missed.
+            </p>
+          </div>
+        </div>
+
+        {builtInLoading ? (
+          <p className="py-6 text-center text-sm text-[var(--color-text-muted)]">Loading…</p>
+        ) : (
+          <div className="grid gap-2 lg:grid-cols-2">
+            {GOOD_HABITS.map(({ key, label, emoji }) => (
+              <div
+                key={key}
+                className="flex items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-3"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-surface)] text-lg">
+                  {emoji}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <span className="text-sm font-medium text-[var(--color-text)]">{label}</span>
+
+                  <HabitScheduleRow
+                    idPrefix={`builtin-${key}`}
+                    schedule={builtInSchedules[key]?.schedule}
+                    upcomingSchedule={builtInSchedules[key]?.upcomingSchedule}
+                    saving={builtInSavingKey === key}
+                    onSave={(next) => saveBuiltInSchedule(key, next)}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Daily Reminder */}
       <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">

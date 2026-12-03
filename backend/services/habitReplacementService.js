@@ -1,4 +1,3 @@
-
 'use strict';
 
 const HabitReplacement = require('../models/HabitReplacement');
@@ -219,9 +218,10 @@ const calcStats = (pair, allEntries, timeZone) => {
     const entry = byDate[date];
 
     if (!entry) {
-      // Preserve existing product behaviour:
-      // a missing log after pair creation is considered missed.
-      dayStatuses.push('missed');
+      // No entry for this day. It is "unlogged", not a failure: it earns no
+      // success (so rate and streak are unchanged) but is not reported as a
+      // slip either.
+      dayStatuses.push('unlogged');
       continue;
     }
 
@@ -238,7 +238,8 @@ const calcStats = (pair, allEntries, timeZone) => {
     } else if (status === 'failed') {
       dayStatuses.push('failed');
     } else {
-      dayStatuses.push('missed');
+      // The entry exists but says nothing about this pair's habits.
+      dayStatuses.push('unlogged');
     }
 
     if (isLogged) {

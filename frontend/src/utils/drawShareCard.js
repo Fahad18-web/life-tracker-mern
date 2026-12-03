@@ -1,3 +1,11 @@
+import { getDateKey } from './dateKey';
+
+function addDaysToKey(dateKey, n) {
+  const d = new Date(`${dateKey}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().split('T')[0];
+}
+
 /**
  * Draw a LifeTracker weekly share card on canvas (no external libs).
  * @returns {HTMLCanvasElement}
@@ -6,6 +14,7 @@ export function drawShareCard({
   userName = 'You',
   overallStreak = 0,
   weekly = [],
+  timeZone,
   brandUrl = 'lifetracker.app'
 }) {
   const W = 1080;
@@ -61,7 +70,7 @@ export function drawShareCard({
   ctx.fillText('day streak', 140 + ctx.measureText(String(overallStreak)).width + 24, 388);
 
   // Week strip
-  const days = normalizeWeek(weekly);
+  const days = normalizeWeek(weekly, timeZone);
   const boxW = 110;
   const gap = 18;
   const totalW = days.length * boxW + (days.length - 1) * gap;
@@ -122,17 +131,18 @@ export function drawShareCard({
 }
 
 function normalizeWeek(weekly) {
-  const today = new Date().toISOString().split('T')[0];
+  const todayKey = getDateKey(new Date(), timeZone);
   if (!Array.isArray(weekly) || weekly.length === 0) {
     return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      const date = d.toISOString().split('T')[0];
+      const date = addDaysToKey(todayKey, -(6 - i));
       return {
-        label: d.toLocaleDateString('en-PK', { weekday: 'short' }),
+        label: new Date(`${date}T12:00:00Z`).toLocaleDateString('en-PK', {
+          weekday: 'short',
+          timeZone: 'UTC'
+        }),
         score: null,
         grade: null,
-        isToday: date === today
+        isToday: date === todayKey
       };
     });
   }
@@ -145,7 +155,7 @@ function normalizeWeek(weekly) {
       }),
       score: d.netScore ?? d.score ?? null,
       grade: d.grade ?? null,
-      isToday: date === today
+      todayKey: date === todayKey
     };
   });
 }

@@ -44,6 +44,7 @@ app.use('/api/rituals', require('./routes/rituals'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/habits', require('./routes/habits'));
 app.use('/api/custom-habits', require('./routes/customHabits'));
+app.use('/api/habit-schedules', require('./routes/habitSchedules'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/habit-replacements', require('./routes/habitReplacements'));
 app.use('/api/weekly-reviews', require('./routes/weeklyReviews'));

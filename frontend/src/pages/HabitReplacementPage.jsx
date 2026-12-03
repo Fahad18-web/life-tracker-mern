@@ -51,7 +51,7 @@ const DOT_COLORS = {
   success: 'var(--color-success)',
   partial: 'var(--color-warning)',
   failed: 'var(--color-danger)',
-  missed: 'var(--color-danger)',
+  unlogged: 'var(--color-border)',
   skip: 'var(--color-border)'
 };
 
@@ -196,12 +196,12 @@ export default function HabitReplacementPage() {
     pairs.length === 0
       ? null
       : pairs.reduce((a, b) => {
-          const ar = a.stats?.successRate;
-          const br = b.stats?.successRate;
-          if (br == null) return a;
-          if (ar == null) return b;
-          return br > ar ? b : a;
-        });
+        const ar = a.stats?.successRate;
+        const br = b.stats?.successRate;
+        if (br == null) return a;
+        if (ar == null) return b;
+        return br > ar ? b : a;
+      });
 
   if (loading) {
     return <div className="page-loader">Loading replacement map…</div>;
@@ -520,7 +520,7 @@ export default function HabitReplacementPage() {
                         (d, i) => (
                           <span
                             key={i}
-                            title={d}
+                            title={d === 'unlogged' ? 'not logged' : d}
                             className="h-2.5 w-2.5 rounded-full"
                             style={{
                               background: DOT_COLORS[d] || DOT_COLORS.skip

@@ -2,11 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { Target, Plus, Trash2, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getFocus, setFocus, toggleFocusItem } from '../api/focusAPI';
+import { useAuth } from '../contexts/AuthContext';
+import { getDateKey } from '../utils/dateKey';
 
 const MAX = 3;
-const TODAY = () => new Date().toISOString().split('T')[0];
 
-export default function DailyFocusBlock({ date = TODAY() }) {
+
+export default function DailyFocusBlock({ date: providedDate }) {
+   const { user } = useAuth();
+  const date = providedDate || getDateKey(new Date(), user?.timezone);
   const [items, setItems] = useState([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
@@ -33,6 +37,7 @@ export default function DailyFocusBlock({ date = TODAY() }) {
     try {
       const payload = nextItems.map((it) => ({
         text: it.text,
+        _id: it._id,
         completed: Boolean(it.completed)
       }));
       const res = await setFocus(date, payload);

@@ -310,25 +310,21 @@ class AuthService {
         .filter((habit) => habit.key && habit.name);
     }
 
-    const currentUser = await User.findById(userId).select('preferences');
+    const setOps = Object.fromEntries(
+      Object.entries(allowed).map(([key, value]) => [`preferences.${key}`, value])
+    );
 
-    if (!currentUser) {
+    const user = Object.keys(setOps).length > 0
+      ? await User.findByIdAndUpdate(
+        userId,
+        { $set: setOps },
+        { new: true, runValidators: true }
+      )
+      : await User.findById(userId).select('preferences');
+
+    if (!user) {
       throw new AppError('User not found', 404);
     }
-
-    const user = await User.findByIdAndUpdate(
-      userId,
-      {
-        preferences: {
-          ...currentUser.preferences.toObject(),
-          ...allowed
-        }
-      },
-      {
-        new: true,
-        runValidators: true
-      }
-    );
 
     return user.preferences;
   }

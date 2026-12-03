@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Share2, Download } from 'lucide-react';
 import { drawShareCard, shareOrDownloadCanvas } from '../utils/drawShareCard';
+import { useAuth } from '../contexts/AuthContext';
 
 /**
  * Client-side weekly share card — no backend, no AI.
@@ -11,6 +12,8 @@ export default function ShareWeeklyCard({
   overallStreak = 0,
   weekly = []
 }) {
+
+  const { user } = useAuth();
   const [busy, setBusy] = useState(false);
 
   const handleShare = async () => {
@@ -20,6 +23,7 @@ export default function ShareWeeklyCard({
         userName,
         overallStreak,
         weekly,
+        timeZone: user?.timezone,
         brandUrl: typeof window !== 'undefined' ? window.location.host : 'LifeTracker'
       });
       const mode = await shareOrDownloadCanvas(canvas);

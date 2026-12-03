@@ -1,16 +1,24 @@
-
 'use strict';
 
 const Entry = require('../models/Entry');
+const User = require('../models/User');
+const CustomHabit = require('../models/CustomHabit');
 const habitReplacementService = require('./habitReplacementService');
 const AppError = require('../utils/AppError');
 const {
   addDaysToDateString,
   getDateRangeEndingOn,
+  getMondayDateString,
   getTodayInTimeZone,
   normalizeTimeZone,
   parseDateString
 } = require('../utils/dateUtils');
+const {
+  SCHEDULE_TYPES,
+  calcScheduledStreak,
+  describeSchedule,
+  getScheduleForDate
+} = require('../utils/habitSchedule');
 
 const RECENT_STREAK_WINDOW_DAYS = 120;
 
@@ -34,7 +42,67 @@ function formatDateLabel(dateString, options) {
   });
 }
 
+/** True when a stored schedule history ever used anything but "daily". */
+function hasNonDailySchedule(versions) {
+  return (
+    Array.isArray(versions) &&
+    versions.some(
+      (version) =>
+        version?.schedule?.type && version.schedule.type !== SCHEDULE_TYPES.DAILY
+    )
+  );
+}
+
 class AnalyticsService {
+  /**
+   * Schedule histories for the habits that actually use a schedule.
+   * Habits with no history, or only "daily" history, are left out so they keep
+   * the original streak calculation untouched.
+   */
+  async _loadSchedules(userId) {
+    const user = await User.findById(userId)
+      .select('preferences.habitSchedules')
+      .lean();
+
+    const stored = user?.preferences?.habitSchedules || {};
+    const builtin = {};
+
+    for (const key of HABIT_KEYS) {
+      if (hasNonDailySchedule(stored[key])) builtin[key] = stored[key];
+    }
+
+    const customHabits = await CustomHabit.find({
+      userId,
+      type: 'good',
+      'scheduleVersions.0': { $exists: true }
+    })
+      .select('scheduleVersions')
+      .lean();
+
+    const custom = {};
+
+    for (const habit of customHabits) {
+      if (hasNonDailySchedule(habit.scheduleVersions)) {
+        custom[String(habit._id)] = habit.scheduleVersions;
+      }
+    }
+
+    return { builtin, custom };
+  }
+
+  /** Schedule-aware streak, limited to the loaded history window. */
+  _scheduledStreak(versions, completedDates, today, windowStart) {
+    let earliest = windowStart;
+
+    // A weekly target is judged per whole week, so start on a full Monday.
+    if (getScheduleForDate(versions, today).type === SCHEDULE_TYPES.WEEKLY_TARGET) {
+      const monday = getMondayDateString(windowStart);
+      earliest = monday < windowStart ? addDaysToDateString(monday, 7) : monday;
+    }
+
+    return calcScheduledStreak({ versions, completedDates, today, earliest });
+  }
+
   async getWeekly(userId, timeZone) {
     const today = getTodayInTimeZone(timeZone);
     const days = getDateRangeEndingOn(today, 7);
@@ -122,9 +190,26 @@ class AnalyticsService {
       .sort({ date: -1 })
       .lean();
 
+    const schedules = await this._loadSchedules(userId);
+    const scheduled = {};
+
     const streaks = {};
 
     HABIT_KEYS.forEach((habit) => {
+      if (schedules.builtin[habit]) {
+        const versions = schedules.builtin[habit];
+        const result = this._scheduledStreak(
+          versions,
+          entries.filter((entry) => entry.good?.[habit]).map((entry) => entry.date),
+          today,
+          recentFrom
+        );
+
+        streaks[habit] = result.count;
+        scheduled[habit] = { ...describeSchedule(versions, today), unit: result.unit };
+        return;
+      }
+
       let streak = 0;
 
       for (const entry of entries) {
@@ -156,6 +241,24 @@ class AnalyticsService {
     }
 
     Object.keys(customHabitMeta).forEach((key) => {
+      if (customHabitMeta[key].type === 'good' && schedules.custom[key]) {
+        const versions = schedules.custom[key];
+        const completedDates = entries
+          .filter((entry) =>
+            (entry.customHabits || []).some(
+              (habit) =>
+                (habit.habitId?.toString() || habit.name) === key && habit.completed
+            )
+          )
+          .map((entry) => entry.date);
+
+        const result = this._scheduledStreak(versions, completedDates, today, recentFrom);
+
+        customStreaks[key] = { ...customHabitMeta[key], streak: result.count };
+        scheduled[key] = { ...describeSchedule(versions, today), unit: result.unit };
+        return;
+      }
+
       let streak = 0;
 
       for (const entry of entries) {
@@ -192,7 +295,10 @@ class AnalyticsService {
     return {
       streaks,
       customStreaks,
-      overallStreak
+      overallStreak,
+      // Only habits that use a schedule appear here. `unit` says what the
+      // streak counts: "day" (expected days) or "week" (weeks target met).
+      scheduled
     };
   }
 

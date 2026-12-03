@@ -160,6 +160,7 @@ export default function Dashboard() {
   const [monthly, setMonthly] = useState(null);
   const [streaks, setStreaks] = useState({});
   const [customStreaks, setCustomStreaks] = useState({});
+  const [scheduled, setScheduled] = useState({});
   const [overallStreak, setOverallStreak] = useState(0);
   const [pairs, setPairs] = useState([]);
   const [insight, setInsight] = useState(null);
@@ -182,6 +183,7 @@ export default function Dashboard() {
 
         setStreaks(streakData.streaks || {});
         setCustomStreaks(streakData.customStreaks || {});
+        setScheduled(streakData.scheduled || {});
         setOverallStreak(streakData.overallStreak || 0);
 
         setPairs(Array.isArray(payload.pairs) ? payload.pairs : []);
@@ -672,6 +674,7 @@ export default function Dashboard() {
               weekly={weekly}
               streaks={streaks}
               customStreaks={customStreaks}
+              scheduled={scheduled}
               overallStreak={overallStreak}
             />
           </CollapsibleSection>

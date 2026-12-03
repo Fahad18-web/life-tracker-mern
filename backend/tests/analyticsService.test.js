@@ -1,10 +1,11 @@
-
 'use strict';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const Entry = require('../models/Entry');
+const User = require('../models/User');
+const CustomHabit = require('../models/CustomHabit');
 const habitReplacementService = require('../services/habitReplacementService');
 const analyticsService = require('../services/analyticsService');
 
@@ -17,6 +18,8 @@ const {
 const NativeDate = global.Date;
 const originalFind = Entry.find;
 const originalFindOne = Entry.findOne;
+const originalUserFindById = User.findById;
+const originalCustomHabitFind = CustomHabit.find;
 const originalGetPairs = habitReplacementService.getPairs;
 
 const FIXED_NOW = '2026-11-14T20:00:00.000Z';
@@ -86,6 +89,10 @@ function setupMocks({
   );
 
   habitReplacementService.getPairs = async () => pairs;
+
+  // No schedules by default: every habit keeps the original calculation.
+  User.findById = () => createQuery(null);
+  CustomHabit.find = () => createQuery([]);
 }
 
 test.beforeEach(() => {
@@ -96,6 +103,8 @@ test.beforeEach(() => {
 test.afterEach(() => {
   Entry.find = originalFind;
   Entry.findOne = originalFindOne;
+  User.findById = originalUserFindById;
+  CustomHabit.find = originalCustomHabitFind;
   habitReplacementService.getPairs = originalGetPairs;
   restoreTime();
 });

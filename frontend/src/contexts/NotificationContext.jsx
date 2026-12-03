@@ -1,13 +1,13 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { fetchEntryDate } from '../api/entriesAPI';
 import { useAuth } from './AuthContext';
+import { getDateKey } from '../utils/dateKey';
 
 const NotificationContext = createContext(null);
 
 export const useNotification = () => useContext(NotificationContext);
-
-const todayKey = () => new Date().toISOString().split('T')[0];
-const DISMISS_KEY = () => `lt_notif_dismissed_${todayKey()}`;
+const todayKey = (timeZone) => getDateKey(new Date(), timeZone);
+const DISMISS_KEY = (timeZone) => `lt_notif_dismissed_${todayKey(timeZone)}`;
 
 /**
  * Resolve reminder hour 0–23 from account prefs, then localStorage, then 20.
@@ -48,7 +48,7 @@ export const NotificationProvider = ({ children }) => {
       return;
     }
 
-    if (localStorage.getItem(DISMISS_KEY())) {
+    if (localStorage.getItem(DISMISS_KEY(user.timezone))) {
       setDismissed(true);
       setHasPendingLog(false);
       return;
@@ -64,7 +64,7 @@ export const NotificationProvider = ({ children }) => {
     }
 
     try {
-      const res = await fetchEntryDate(todayKey());
+      const res = await fetchEntryDate(todayKey(user.timezone));
       const entry =
         res?.data?.entry ??
         res?.data?.data?.entry ??
@@ -99,12 +99,12 @@ export const NotificationProvider = ({ children }) => {
   const markLogged = useCallback(() => {
     setHasPendingLog(false);
   }, []);
-
-  const dismiss = useCallback(() => {
-    localStorage.setItem(DISMISS_KEY(), '1');
-    setDismissed(true);
-    setHasPendingLog(false);
-  }, []);
+  
+const dismiss = useCallback(() => {
+  localStorage.setItem(DISMISS_KEY(user?.timezone), '1');
+  setDismissed(true);
+  setHasPendingLog(false);
+}, [user?.timezone]);
 
   /**
    * Optional: still allow manual override (e.g. future UI).

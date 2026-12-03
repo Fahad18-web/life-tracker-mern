@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const ScheduleVersionSchema = require('./scheduleVersionSchema');
 
 const CustomHabitSchema = new mongoose.Schema({
   userId: {
@@ -21,6 +22,14 @@ const CustomHabitSchema = new mongoose.Schema({
     type:     String,
     enum:     ['good', 'bad'],
     required: [true, 'Habit type (good or bad) is required']
+  },
+  scheduleVersions: {
+    type:     [ScheduleVersionSchema],
+    default:  undefined,
+    validate: [
+      (versions) => !versions || versions.length <= 50,
+      'Too many schedule changes'
+    ]
   }
 }, { timestamps: true });
 

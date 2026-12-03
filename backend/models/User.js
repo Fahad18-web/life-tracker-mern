@@ -2,6 +2,14 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const validator = require('validator');
 
+const ScheduleVersionSchema = require('./scheduleVersionSchema');
+const { GOOD_HABITS } = require('../utils/habitCatalog');
+
+// One optional schedule history per built-in good habit.
+const habitScheduleFields = Object.fromEntries(
+  GOOD_HABITS.map(({ key }) => [key, { type: [ScheduleVersionSchema], default: undefined }])
+);
+
 const UserSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -92,7 +100,8 @@ const UserSchema = new mongoose.Schema({
         category: { type: String, enum: ['good', 'bad'], required: true }
       }],
       default: []
-    }
+    },
+    habitSchedules: habitScheduleFields
   }
 }, { timestamps: true });
 

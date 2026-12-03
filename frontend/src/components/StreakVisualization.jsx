@@ -1,15 +1,7 @@
 import { Flame } from 'lucide-react';
-
-const HABIT_LABELS = {
-  morning: 'Morning',
-  exercise: 'Exercise',
-  reading: 'Reading',
-  prayer: 'Prayer',
-  coding: 'Coding',
-  sleep: 'Sleep',
-  diet: 'Diet',
-  hydration: 'Hydration'
-};
+import { useAuth } from '../contexts/AuthContext';
+import { getDateKey } from '../utils/dateKey';
+import { buildStreakRows } from '../utils/streakRows';
 
 const GRADE_FILL = {
   A: 'bg-[var(--color-success)]',
@@ -19,11 +11,6 @@ const GRADE_FILL = {
   F: 'bg-[var(--color-danger)]'
 };
 
-function barWidthPct(count, max) {
-  if (!max || max <= 0) return 0;
-  return Math.min(100, Math.round((Number(count) / max) * 100));
-}
-
 /**
  * Visual habit streaks: 7-day activity strip + relative streak bars.
  */
@@ -31,30 +18,15 @@ export default function StreakVisualization({
   weekly = [],
   streaks = {},
   customStreaks = {},
+  scheduled = {},
   overallStreak = 0
 }) {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const { user } = useAuth();
+  const todayStr = getDateKey(new Date(), user?.timezone);
 
-  const defaultEntries = Object.entries(streaks || {}).map(([key, count]) => ({
-    id: key,
-    label: HABIT_LABELS[key] || key,
-    count: Number(count) || 0,
-    kind: 'good'
-  }));
-
-  const customEntries = Object.entries(customStreaks || {}).map(([key, data]) => ({
-    id: `c-${key}`,
-    label: data?.name || key,
-    count: Number(data?.streak) || 0,
-    kind: data?.type === 'bad' ? 'bad' : 'good',
-    emoji: data?.emoji
-  }));
-
-  const allHabits = [...defaultEntries, ...customEntries].sort(
-    (a, b) => b.count - a.count
-  );
-
-  const maxStreak = Math.max(overallStreak, ...allHabits.map((h) => h.count), 1);
+  // Habits with a schedule count days or weeks as the API says; every other
+  // habit is a plain daily habit and is shown as before.
+  const allHabits = buildStreakRows({ streaks, customStreaks, scheduled, overallStreak });
 
   if (weekly.length === 0 && allHabits.length === 0) {
     return null;
@@ -109,19 +81,17 @@ export default function StreakVisualization({
                   }
                 >
                   <div
-                    className={`h-8 w-full max-w-[2.25rem] rounded-md sm:h-10 ${fill} ${
-                      isToday ? 'ring-2 ring-[var(--color-brand-400)] ring-offset-1 ring-offset-[var(--color-surface)]' : ''
-                    }`}
+                    className={`h-8 w-full max-w-[2.25rem] rounded-md sm:h-10 ${fill} ${isToday ? 'ring-2 ring-[var(--color-brand-400)] ring-offset-1 ring-offset-[var(--color-surface)]' : ''
+                      }`}
                     style={{
                       opacity: logged ? 1 : 0.35
                     }}
                   />
                   <span
-                    className={`text-[10px] font-medium ${
-                      isToday
+                    className={`text-[10px] font-medium ${isToday
                         ? 'text-[var(--color-brand-400)]'
                         : 'text-[var(--color-text-muted)]'
-                    }`}
+                      }`}
                   >
                     {dayLabel}
                   </span>
@@ -130,7 +100,7 @@ export default function StreakVisualization({
             })}
           </div>
           <p className="mt-3 text-[11px] text-[var(--color-text-muted)]">
-            Taller color = logged day (by grade). Grey = missed.
+            Taller color = logged day (by grade). Grey = not logged.
           </p>
         </div>
       )}
@@ -143,7 +113,7 @@ export default function StreakVisualization({
           </p>
           <ul className="space-y-3">
             {allHabits.map((h) => {
-              const pct = barWidthPct(h.count, maxStreak);
+              const pct = h.pct;
               const barColor =
                 h.kind === 'bad'
                   ? 'bg-[var(--color-danger)]'
@@ -155,6 +125,11 @@ export default function StreakVisualization({
                     <span className="truncate text-xs font-medium text-[var(--color-text-secondary)]">
                       {h.emoji ? `${h.emoji} ` : ''}
                       {h.label}
+                      {h.scheduleText && (
+                        <span className="ml-1 text-[10px] text-[var(--color-text-muted)]">
+                          ({h.scheduleText})
+                        </span>
+                      )}
                       {h.kind === 'bad' && (
                         <span className="ml-1 text-[10px] text-[var(--color-text-muted)]">
                           (avoid)
@@ -164,7 +139,7 @@ export default function StreakVisualization({
                     <span className="shrink-0 font-display text-sm font-semibold text-[var(--color-text)]">
                       {h.count}
                       <span className="ml-0.5 text-[10px] font-medium text-[var(--color-text-muted)]">
-                        d
+                        {h.suffix}
                       </span>
                     </span>
                   </div>

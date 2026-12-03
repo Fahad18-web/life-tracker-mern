@@ -1,4 +1,3 @@
-
 'use strict';
 
 const test = require('node:test');
@@ -273,7 +272,7 @@ test('rolling window preserves success, partial and failed scoring', async () =>
     'success',
     'partial',
     'failed',
-    'missed'
+    'unlogged'
   ]);
 });
 
@@ -326,13 +325,13 @@ test('pair created before rolling window uses full configured window', async () 
   assert.equal(stats.streak, 0);
 
   assert.deepEqual(stats.lastN, [
-    'missed',
-    'missed',
-    'missed',
-    'missed',
-    'missed',
-    'missed',
-    'missed'
+    'unlogged',
+    'unlogged',
+    'unlogged',
+    'unlogged',
+    'unlogged',
+    'unlogged',
+    'unlogged'
   ]);
 });
 
@@ -378,4 +377,92 @@ test('existing pair rules are normalized without changing pair data', async () =
   assert.equal(result[0]._id, 'pair-1');
   assert.equal(result[0].badHabit, 'late');
   assert.equal(result[0].goodHabit, 'exercise');
+});
+
+// ── Unlogged is not missed ────────────────────────────
+// A day with nothing recorded for a pair earns no success, but it is reported
+// as "unlogged", never as a failure. Rates and streaks are unchanged.
+// Karachi "today" is Sunday 2026-11-15; a 7-day window starts on 2026-11-09.
+
+const longAgo = new NativeDate('2026-01-01T12:00:00.000Z');
+
+async function statsFor(pair, entries) {
+  setupMocks({ pairs: [pair], entries });
+  const result = await habitReplacementService.getPairs('user-1', 'Asia/Karachi');
+  return result[0].stats;
+}
+
+test('days with no entry are reported as unlogged, never as missed', async () => {
+  const stats = await statsFor(createPair({ createdAt: longAgo }), []);
+
+  assert.equal(stats.lastN.length, 7);
+  assert.ok(stats.lastN.every((status) => status === 'unlogged'));
+  assert.equal(stats.lastN.includes('missed'), false);
+});
+
+test('an entry that says nothing about the pair is unlogged', async () => {
+  const stats = await statsFor(createPair({ createdAt: longAgo }), [
+    createEntry('2026-11-15', { good: {}, bad: {} })
+  ]);
+
+  assert.equal(stats.lastN[0], 'unlogged');
+  assert.equal(stats.totalEntries, 0);
+});
+
+test('a half-recorded day is unlogged when both habits are required', async () => {
+  const stats = await statsFor(createPair({ createdAt: longAgo }), [
+    createEntry('2026-11-15', { good: { exercise: true }, bad: {} })
+  ]);
+
+  assert.equal(stats.lastN[0], 'unlogged');
+  assert.equal(stats.successDays, 0);
+});
+
+test('unlogged days do not change the success rate, the window or the streak', async () => {
+  const stats = await statsFor(createPair({ createdAt: longAgo }), [
+    createEntry('2026-11-15'),
+    createEntry('2026-11-14')
+  ]);
+
+  assert.equal(stats.successDays, 2);
+  assert.equal(stats.successRate, 29); // 2 of the 7 window days
+  assert.equal(stats.streak, 2);
+  assert.equal(stats.totalEntries, 2);
+  assert.equal(stats.progressLabel, '2/7 days in window');
+  assert.deepEqual(stats.lastN, [
+    'success', 'success', 'unlogged', 'unlogged', 'unlogged', 'unlogged', 'unlogged'
+  ]);
+});
+
+test('an unlogged day still ends a streak', async () => {
+  const stats = await statsFor(createPair({ createdAt: longAgo }), [
+    createEntry('2026-11-15'),
+    createEntry('2026-11-13')
+  ]);
+
+  assert.equal(stats.streak, 1);
+  assert.deepEqual(stats.lastN.slice(0, 3), ['success', 'unlogged', 'success']);
+});
+
+test('a real slip is still reported as failed, not unlogged', async () => {
+  const stats = await statsFor(createPair({ createdAt: longAgo }), [
+    createEntry('2026-11-15', { bad: { late: true } })
+  ]);
+
+  assert.equal(stats.lastN[0], 'failed');
+  assert.equal(stats.totalEntries, 1);
+});
+
+test('an honest "did not do it" is still failed in good-only mode', async () => {
+  const pair = createPair({
+    createdAt: longAgo,
+    rules: { windowDays: 7, requireBoth: false, minLoggedDays: 1 }
+  });
+
+  const stats = await statsFor(pair, [
+    createEntry('2026-11-15', { good: { exercise: false } })
+  ]);
+
+  assert.equal(stats.lastN[0], 'failed');
+  assert.equal(stats.lastN[1], 'unlogged');
 });
