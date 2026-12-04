@@ -21,6 +21,8 @@ import MissedDayBanner from '../components/ui/MissedDayBanner';
 import CollapsibleSection from '../components/ui/CollapsibleSection';
 import ShareWeeklyCard from '../components/ShareWeeklyCard';
 import PersonalFocusCard from '../components/PersonalFocusCard';
+import WeekdayPatternCard from '../components/WeekdayPatternCard';
+import MoodHabitCard from '../components/MoodHabitCard';
 import StreakAtRiskCard from '../components/StreakAtRiskCard';
 import { buildStreakAtRisk } from '../utils/streakAtRisk';
 import ReplacementFocusCard from '../components/ReplacementFocusCard';
@@ -166,6 +168,8 @@ export default function Dashboard() {
   const [insight, setInsight] = useState(null);
   const [records, setRecords] = useState(null);
   const [personalFocus, setPersonalFocus] = useState(null);
+  const [weekdayPattern, setWeekdayPattern] = useState(null);
+  const [moodHabitPattern, setMoodHabitPattern] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -193,6 +197,8 @@ export default function Dashboard() {
         setInsight(insights.insight || null);
         setRecords(insights.records || null);
         setPersonalFocus(insights.personalFocus || null);
+        setWeekdayPattern(insights.weekdayPattern || null);
+        setMoodHabitPattern(insights.moodHabitPattern || null);
       } catch (err) {
         console.error('[dashboard] aggregate failed', err);
         setLoadError(true);
@@ -693,6 +699,10 @@ export default function Dashboard() {
           <ReplacementFocusCard focus={replacementFocus} />
 
           <PersonalFocusCard focus={personalFocus} />
+
+          <WeekdayPatternCard pattern={weekdayPattern} />
+
+          <MoodHabitCard pattern={moodHabitPattern} />
 
           {insight && (
             <section className="rounded-2xl border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/5 p-4 sm:p-5">

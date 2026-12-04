@@ -13,6 +13,8 @@ const {
   normalizeTimeZone,
   parseDateString
 } = require('../utils/dateUtils');
+const { buildWeekdayPattern } = require('../utils/weekdayPattern');
+const { buildMoodHabitPattern } = require('../utils/moodHabitPattern');
 const {
   SCHEDULE_TYPES,
   calcScheduledStreak,
@@ -382,13 +384,16 @@ class AnalyticsService {
     const yearFromStr = addDaysToDateString(today, -364);
     const weekFromStr = addDaysToDateString(today, -6);
 
-    const entries = await Entry.find({
-      userId,
-      date: { $gte: yearFromStr, $lte: today }
-    })
-      .select('date netScore mood grade good bad')
-      .sort({ date: 1 })
-      .lean();
+    const [entries, schedules] = await Promise.all([
+      Entry.find({
+        userId,
+        date: { $gte: yearFromStr, $lte: today }
+      })
+        .select('date netScore mood grade good bad')
+        .sort({ date: 1 })
+        .lean(),
+      this._loadSchedules(userId)
+    ]);
 
     const weekEntries = entries.filter(
       (entry) => entry.date >= weekFromStr && entry.date <= today
@@ -397,7 +402,13 @@ class AnalyticsService {
     return {
       insight: this._buildWeeklyInsight(weekEntries),
       records: this._buildRecords(entries),
-      personalFocus: this._buildPersonalFocus(weekEntries)
+      personalFocus: this._buildPersonalFocus(weekEntries),
+      // Additive: average score per weekday over the last 90 days.
+      weekdayPattern: buildWeekdayPattern(entries, today),
+      // Additive: mood on days a habit was done versus not done (90 days).
+      moodHabitPattern: buildMoodHabitPattern(entries, today, {
+        schedules: schedules.builtin
+      })
     };
   }
 
