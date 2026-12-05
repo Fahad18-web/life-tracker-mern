@@ -1,52 +1,36 @@
+import { Avatar as AstryxAvatar } from '@astryxdesign/core/Avatar';
 import { getAvatarUrl } from '../config/avatarPresets';
 
+const SUPPORTED_NUMERIC_SIZES = [16, 20, 24, 32, 36, 40, 48, 60, 64, 72, 96, 128, 144, 180];
+
+function toAstryxSize(size) {
+  if (typeof size === 'string') return size;
+  return SUPPORTED_NUMERIC_SIZES.reduce((best, curr) =>
+    Math.abs(curr - size) < Math.abs(best - size) ? curr : best
+  );
+}
+
 /**
- * DiceBear human avatar or initials fallback.
+ * DiceBear human avatar or initials fallback, powered by Astryx Avatar.
  * `avatar` = preset id from AVATAR_PRESETS (e.g. "alex"), or null.
  */
 export default function Avatar({
   avatar,
   name = 'U',
   size = 36,
+  tooltip = false,
   className = ''
 }) {
   const url = getAvatarUrl(avatar);
 
-  const initials = name
-    ? name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
-    : 'U';
-
-  const base =
-    'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15';
-
-  if (url) {
-    return (
-      <img
-        src={url}
-        alt=""
-        width={size}
-        height={size}
-        className={`${base} object-cover ${className}`}
-        style={{ width: size, height: size }}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-      />
-    );
-  }
-
   return (
-    <span
-      className={`${base} font-bold text-[var(--color-brand-400)] ${className}`}
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.35) }}
-      aria-hidden
-    >
-      {initials}
-    </span>
+    <AstryxAvatar
+      src={url || undefined}
+      name={name}
+      size={toAstryxSize(size)}
+      shape="circle"
+      tooltip={tooltip}
+      className={className}
+    />
   );
 }

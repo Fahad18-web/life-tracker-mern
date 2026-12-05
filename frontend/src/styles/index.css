@@ -1,4 +1,10 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+@import "@astryxdesign/core/tailwind-theme.css";
 
 /* ── Base tokens (dark default) ── */
 :root {
@@ -145,7 +151,44 @@
   --color-brand-900: #5c240e;
 }
 
+/* ── Astryx token bridge (preserves LifeTracker fonts, surfaces & 6 accent presets) ── */
+@layer astryx-theme {
+  [data-astryx-theme="neutral"] {
+    --font-family-body: var(--font-sans);
+    --font-family-heading: var(--font-sans);
+
+    --color-background-body: var(--color-bg);
+    --color-background-surface: var(--color-surface);
+    --color-background-card: var(--color-surface);
+    --color-background-popover: var(--color-surface);
+    --color-background-muted: var(--color-surface-2);
+
+    --color-text-primary: var(--color-text);
+    --color-text-secondary: #b0bcb6;
+    --color-text-disabled: var(--color-text-muted);
+    --color-text-accent: var(--color-brand-400);
+
+    --color-accent: var(--color-brand-600);
+    --color-accent-muted: color-mix(in srgb, var(--color-brand-500) 18%, transparent);
+    --color-on-accent: #ffffff;
+
+    --color-border: #2a322f;
+    --color-border-emphasized: var(--color-border-hover);
+
+    --color-success: #3dd68c;
+    --color-error: var(--color-danger);
+    --color-warning: #e6b84d;
+  }
+
+  [data-theme="light"][data-astryx-theme="neutral"],
+  [data-theme="light"] [data-astryx-theme="neutral"] {
+    --color-text-secondary: #3a4742;
+    --color-border: #d2dcd7;
+  }
+}
+
 /* ── Base layout ── */
+@layer base {
 html,
 body,
 #root {
@@ -213,7 +256,9 @@ body {
   outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
 }
+}
 
+@layer components {
 /* ── Glass ── */
 .glass-header {
   background: var(--glass-bg);
@@ -759,4 +804,5 @@ button.hm-cell {
   .dashboard-log-button svg {
     transition: none;
   }
+}
 }

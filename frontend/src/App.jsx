@@ -1,8 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { Theme as AstryxTheme } from '@astryxdesign/core/theme';
+import { LinkProvider } from '@astryxdesign/core/Link';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { neutralTheme } from '@astryxdesign/theme-neutral';
 import { AuthProvider } from './contexts/AuthContext';
-import { ThemeProvider } from './contexts/ThemeContext';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import ProtectedRoute from './components/ui/ProtectedRoute';
 import Header from './components/layout/Header';
@@ -32,30 +36,50 @@ function InnerProviders({ children }) {
   return <NotificationProvider>{children}</NotificationProvider>;
 }
 
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
+
 function AppLayout({ children }) {
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
       <Header />
       <WhatsNew />
       <EmailVerifyBanner />
       <NotificationBanner />
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {children}
-      </div>
-    </>
+      </main>
+    </div>
   );
 }
 
 function PageLoader() {
-  return <div className="page-loader">Loading…</div>;
+  return (
+    <div className="page-loader gap-2.5">
+      <Spinner size="md" label="Loading page" />
+      <span className="text-sm text-[var(--color-text-muted)]">Loading…</span>
+    </div>
+  );
+}
+
+function AstryxThemeAdapter({ children }) {
+  const { theme } = useTheme();
+  return (
+    <AstryxTheme theme={neutralTheme} mode={theme}>
+      {children}
+    </AstryxTheme>
+  );
 }
 
 export default function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
+      <AstryxThemeAdapter>
+        <AuthProvider>
         <InnerProviders>
           <BrowserRouter>
+            <LinkProvider component={RouterLink}>
             <Toaster
               position="top-right"
               toastOptions={{
@@ -113,9 +137,11 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
+            </LinkProvider>
           </BrowserRouter>
         </InnerProviders>
       </AuthProvider>
+      </AstryxThemeAdapter>
     </ThemeProvider>
   );
 }

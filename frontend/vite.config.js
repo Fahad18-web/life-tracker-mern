@@ -1,10 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import stylex from '@stylexjs/unplugin';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
+    stylex.vite({
+      dev: mode === 'development',
+      useCSSLayers: true
+    }),
     react(),
     tailwindcss(),
     VitePWA({
@@ -58,4 +63,4 @@ export default defineConfig({
       }
     }
   }
-});
+}));

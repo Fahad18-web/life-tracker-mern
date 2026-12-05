@@ -1,5 +1,4 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Flame,
   ArrowRight,
@@ -12,6 +11,15 @@ import {
   Sparkles,
   CalendarDays
 } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { TabList, Tab } from '@astryxdesign/core/TabList';
+import { Skeleton } from '@astryxdesign/core/Skeleton';
+import { Divider } from '@astryxdesign/core/Divider';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 
 import { useAuth } from '../contexts/AuthContext';
 import { getDateKey, normalizeTimeZone } from '../utils/dateKey';
@@ -23,6 +31,7 @@ import ShareWeeklyCard from '../components/ShareWeeklyCard';
 import PersonalFocusCard from '../components/PersonalFocusCard';
 import WeekdayPatternCard from '../components/WeekdayPatternCard';
 import MoodHabitCard from '../components/MoodHabitCard';
+import CustomHabitInsightsCard from '../components/CustomHabitInsightsCard';
 import StreakAtRiskCard from '../components/StreakAtRiskCard';
 import { buildStreakAtRisk } from '../utils/streakAtRisk';
 import ReplacementFocusCard from '../components/ReplacementFocusCard';
@@ -48,6 +57,26 @@ const GRADE_COLORS = {
   F: 'var(--color-danger)'
 };
 
+const GRADE_BADGE_VARIANT = {
+  A: 'success',
+  B: 'green',
+  C: 'warning',
+  D: 'orange',
+  F: 'error'
+};
+
+function rateColor(rate) {
+  if (rate >= 70) return 'var(--color-success)';
+  if (rate >= 45) return 'var(--color-warning)';
+  return 'var(--color-danger)';
+}
+
+function rateVariant(rate) {
+  if (rate >= 70) return 'success';
+  if (rate >= 45) return 'warning';
+  return 'error';
+}
+
 /* Tonal tile for use inside an existing panel (no nested borders). */
 function StatCard({ label, value, sub, valueColor }) {
   return (
@@ -70,12 +99,6 @@ function StatCard({ label, value, sub, valueColor }) {
       )}
     </div>
   );
-}
-
-function rateColor(rate) {
-  if (rate >= 70) return 'var(--color-success)';
-  if (rate >= 45) return 'var(--color-warning)';
-  return 'var(--color-danger)';
 }
 
 function readTab() {
@@ -113,30 +136,37 @@ function SectionHeading({ id, title, subtitle }) {
 }
 
 function LoadingDashboard() {
-  const panel =
-    'rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]';
-
   return (
-    <div
-      className="space-y-5 motion-safe:animate-pulse"
-      role="status"
-      aria-busy="true"
-    >
+    <div className="space-y-5" role="status" aria-busy="true">
       <span className="sr-only">Loading your dashboard…</span>
 
-      {/* Mirrors the welcome header */}
-      <div className="space-y-2 border-b border-[var(--color-border)] pb-5">
-        <div className="h-3 w-40 rounded bg-[var(--color-border)]" />
-        <div className="h-8 w-56 rounded-lg bg-[var(--color-border)]" />
-        <div className="h-4 w-44 rounded bg-[var(--color-border)]" />
+      <div className="space-y-2.5 pb-2">
+        <Skeleton width={160} height={12} radius={1} index={0} />
+        <Skeleton width={240} height={32} radius={2} index={1} />
+        <Skeleton width={180} height={16} radius={1} index={2} />
       </div>
 
-      {/* Mirrors the tab bar */}
-      <div className="h-11 border-b border-[var(--color-border)]" />
+      <Divider />
+
+      <div className="flex gap-3">
+        <Skeleton width={96} height={32} radius={2} index={3} />
+        <Skeleton width={96} height={32} radius={2} index={4} />
+        <Skeleton width={96} height={32} radius={2} index={5} />
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <div className={`h-64 lg:col-span-3 ${panel}`} />
-        <div className={`h-64 lg:col-span-2 ${panel}`} />
+        <Card padding={4} className="lg:col-span-3">
+          <div className="space-y-3">
+            <Skeleton width="45%" height={18} radius={1} index={6} />
+            <Skeleton width="100%" height={180} radius={3} index={7} />
+          </div>
+        </Card>
+        <Card padding={4} className="lg:col-span-2">
+          <div className="space-y-3">
+            <Skeleton width="50%" height={18} radius={1} index={8} />
+            <Skeleton width="100%" height={180} radius={3} index={9} />
+          </div>
+        </Card>
       </div>
     </div>
   );
@@ -170,6 +200,7 @@ export default function Dashboard() {
   const [personalFocus, setPersonalFocus] = useState(null);
   const [weekdayPattern, setWeekdayPattern] = useState(null);
   const [moodHabitPattern, setMoodHabitPattern] = useState(null);
+  const [customHabitInsights, setCustomHabitInsights] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -199,6 +230,7 @@ export default function Dashboard() {
         setPersonalFocus(insights.personalFocus || null);
         setWeekdayPattern(insights.weekdayPattern || null);
         setMoodHabitPattern(insights.moodHabitPattern || null);
+        setCustomHabitInsights(insights.customHabitInsights || null);
       } catch (err) {
         console.error('[dashboard] aggregate failed', err);
         setLoadError(true);
@@ -236,35 +268,13 @@ export default function Dashboard() {
     }
   };
 
-  // WAI-ARIA tabs: arrow keys / Home / End move between tabs.
-  const handleTabKeyDown = (event) => {
-    const currentIndex = TABS.findIndex((item) => item.id === tab);
-    let nextIndex = null;
-
-    if (event.key === 'ArrowRight') {
-      nextIndex = (currentIndex + 1) % TABS.length;
-    } else if (event.key === 'ArrowLeft') {
-      nextIndex = (currentIndex - 1 + TABS.length) % TABS.length;
-    } else if (event.key === 'Home') {
-      nextIndex = 0;
-    } else if (event.key === 'End') {
-      nextIndex = TABS.length - 1;
-    }
-
-    if (nextIndex === null) return;
-
-    event.preventDefault();
-    selectTab(TABS[nextIndex].id);
-    document.getElementById(`dashboard-tab-${TABS[nextIndex].id}`)?.focus();
-  };
-
   const avgSuccess = pairs.length
     ? Math.round(
-      pairs.reduce(
-        (sum, pair) => sum + (pair.stats?.successRate || 0),
-        0
-      ) / pairs.length
-    )
+        pairs.reduce(
+          (sum, pair) => sum + (pair.stats?.successRate || 0),
+          0
+        ) / pairs.length
+      )
     : 0;
 
   const topPairs = [...pairs]
@@ -285,68 +295,62 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-page space-y-5">
-
-      {/* DASHBOARD HEADER */}
-      {/* Dashboard Welcome Header */}
-      <header className="dashboard-welcome">
-        <div className="dashboard-welcome-content">
-          <div className="dashboard-eyebrow">
-            <span className="dashboard-eyebrow-dot" />
-            YOUR PERSONAL DASHBOARD
+      {/* DASHBOARD WELCOME HEADER */}
+      <header className="flex flex-col gap-4 pb-1 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.13em] text-[var(--color-brand-400)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-brand-400)]" />
+            <span>Your personal dashboard</span>
           </div>
 
           <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--color-text)] sm:text-3xl">
             Welcome back, {firstName}
           </h1>
 
-          <p className="dashboard-date">
-            <CalendarDays size={15} />
-            {formattedDate}
+          <p className="mt-1.5 flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
+            <CalendarDays className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+            <span>{formattedDate}</span>
           </p>
         </div>
 
-        <div className="dashboard-welcome-actions">
+        <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
           {!loadError && (
-            <div className="dashboard-current-streak">
-              <Flame size={17} aria-hidden="true" />
-              <span>Current streak</span>
-              <strong>{overallStreak}</strong>
-              <small>days</small>
-            </div>
+            <Badge
+              variant="neutral"
+              icon={<Flame className="h-3.5 w-3.5 text-[var(--color-brand-400)]" aria-hidden="true" />}
+              label={`${overallStreak} day streak`}
+            />
           )}
 
-          <Link to="/log" className="dashboard-log-button">
-            {today ? "Edit today's log" : 'Log today'}
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          <Button
+            href="/log"
+            label={today ? "Edit today's log" : 'Log today'}
+            variant="primary"
+            size="md"
+            endContent={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+          />
         </div>
       </header>
 
+      <Divider />
+
       {/* LOAD ERROR — avoids showing empty data as if it were real */}
       {loadError && (
-        <div
+        <Banner
+          status="error"
           role="alert"
-          className="flex flex-col gap-3 rounded-2xl border border-[var(--color-danger)]/40 bg-[var(--color-danger)]/10 p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div>
-            <p className="text-sm font-semibold text-[var(--color-text)]">
-              We couldn't load your latest data
-            </p>
-            <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
-              What you see below may be missing or out of date. Check your
-              connection and try again.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-border-hover)]"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Reload
-          </button>
-        </div>
+          title="We couldn't load your latest data"
+          description="What you see below may be missing or out of date. Check your connection and try again."
+          endContent={
+            <Button
+              label="Reload"
+              variant="secondary"
+              size="sm"
+              icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+              onClick={() => window.location.reload()}
+            />
+          }
+        />
       )}
 
       {/* TIME AND DAILY STATUS */}
@@ -367,52 +371,34 @@ export default function Dashboard() {
         </>
       )}
 
-      {/* DASHBOARD NAVIGATION — underline tabs so the active tab never
-          competes with the primary "Log today" action */}
-      <div
+      {/* DASHBOARD NAVIGATION */}
+      <TabList
         role="tablist"
         aria-label="Dashboard sections"
-        onKeyDown={handleTabKeyDown}
-        className="flex border-b border-[var(--color-border)]"
+        value={tab}
+        onChange={selectTab}
+        hasDivider
+        size="md"
       >
-        {TABS.map(({ id, label, icon: Icon }) => {
-          const active = tab === id;
-
-          return (
-            <button
-              key={id}
-              id={`dashboard-tab-${id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls={`dashboard-panel-${id}`}
-              tabIndex={active ? 0 : -1}
-              onClick={() => selectTab(id)}
-              className={`-mb-px flex flex-1 items-center justify-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors sm:flex-none sm:px-6 ${active
-                ? 'border-[var(--color-brand-500)] text-[var(--color-text)]'
-                : 'border-transparent text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text)]'
-                }`}
-            >
-              <Icon
-                className={`h-4 w-4 shrink-0 ${active ? 'text-[var(--color-brand-400)]' : ''}`}
-                aria-hidden="true"
-              />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <Tab
+            key={id}
+            value={id}
+            label={label}
+            icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+            panelId={`dashboard-panel-${id}`}
+          />
+        ))}
+      </TabList>
 
       {/* ================= TODAY TAB ================= */}
       {tab === 'today' && (
         <div
           id="dashboard-panel-today"
           role="tabpanel"
-          aria-labelledby="dashboard-tab-today"
           className="space-y-4"
         >
           <div className="grid min-w-0 gap-4 lg:grid-cols-5 lg:items-start">
-
             {/* MAIN CONTENT */}
             <div className="order-2 min-w-0 space-y-4 lg:order-1 lg:col-span-3">
               <DailyFocusBlock />
@@ -420,25 +406,21 @@ export default function Dashboard() {
 
               {today && (
                 <div className="flex justify-end">
-                  <Link
-                    to="/log"
-                    className="group inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-400)] no-underline transition-all hover:border-[var(--color-brand-500)]/40 hover:bg-[var(--color-brand-600)]/5"
-                  >
-                    Edit today's log
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  <Button
+                    href="/log"
+                    label="Edit today's log"
+                    variant="secondary"
+                    size="sm"
+                    endContent={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                  />
                 </div>
               )}
             </div>
 
             {/* DAILY OVERVIEW */}
             <div className="order-1 min-w-0 space-y-4 lg:order-2 lg:col-span-2">
-              {/* Not shown when the fetch failed — the alert above explains */}
               {!today && !loadError && (
-                <section
-                  aria-labelledby="no-log-title"
-                  className="rounded-2xl border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/5 p-5"
-                >
+                <Card variant="teal" padding={5} aria-labelledby="no-log-title">
                   <h2
                     id="no-log-title"
                     className="font-display text-lg font-semibold text-[var(--color-text)]"
@@ -451,14 +433,16 @@ export default function Dashboard() {
                     close the day honestly.
                   </p>
 
-                  <Link
-                    to="/log"
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-600)] px-5 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[var(--color-brand-500)]"
-                  >
-                    Log today
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </section>
+                  <div className="mt-4">
+                    <Button
+                      href="/log"
+                      label="Log today"
+                      variant="primary"
+                      size="md"
+                      endContent={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                    />
+                  </div>
+                </Card>
               )}
 
               {today && (
@@ -469,7 +453,7 @@ export default function Dashboard() {
                     subtitle="A quick look at your performance"
                   />
 
-                  <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+                  <Card padding={0}>
                     {/* Lead metric */}
                     <div className="flex items-end justify-between gap-4 p-4 sm:p-5">
                       <div>
@@ -487,20 +471,17 @@ export default function Dashboard() {
                       </div>
 
                       {todayGrade && (
-                        <p className="pb-1.5 text-sm text-[var(--color-text-secondary)]">
-                          Grade{' '}
-                          <span
-                            className="font-display text-xl font-semibold"
-                            style={{ color: GRADE_COLORS[todayGrade] }}
-                          >
-                            {todayGrade}
-                          </span>
-                        </p>
+                        <Badge
+                          variant={GRADE_BADGE_VARIANT[todayGrade] || 'neutral'}
+                          label={`Grade ${todayGrade}`}
+                        />
                       )}
                     </div>
 
+                    <Divider />
+
                     {/* Supporting metrics */}
-                    <dl className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
+                    <dl className="divide-y divide-[var(--color-border)]">
                       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
                         <dt className="text-sm text-[var(--color-text-secondary)]">
                           Monthly average
@@ -535,16 +516,16 @@ export default function Dashboard() {
                         <dd className="font-display text-lg font-semibold text-[var(--color-text)]">
                           {monthly?.bestDay
                             ? new Date(
-                              monthly.bestDay + 'T12:00:00'
-                            ).toLocaleDateString('en-PK', {
-                              month: 'short',
-                              day: 'numeric'
-                            })
+                                monthly.bestDay + 'T12:00:00'
+                              ).toLocaleDateString('en-PK', {
+                                month: 'short',
+                                day: 'numeric'
+                              })
                             : '—'}
                         </dd>
                       </div>
                     </dl>
-                  </div>
+                  </Card>
                 </section>
               )}
 
@@ -559,10 +540,9 @@ export default function Dashboard() {
         <div
           id="dashboard-panel-progress"
           role="tabpanel"
-          aria-labelledby="dashboard-tab-progress"
           className="space-y-4"
         >
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-sm font-semibold text-[var(--color-text)]">
                 This week’s progress
@@ -571,40 +551,42 @@ export default function Dashboard() {
                 Scores, streaks, and a short written review
               </p>
             </div>
-            <Link
-              to="/review"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-brand-400)] no-underline hover:underline"
-            >
-              Weekly review & reflection
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          {/* STREAK OVERVIEW */}
-          <section
-            aria-label="Overall logging streak"
-            className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/5 p-4 sm:p-5"
-          >
-            <div className="min-w-0">
-              <p className="lt-section-label">Overall logging streak</p>
 
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                Consecutive days you've logged
+            <Button
+              href="/review"
+              label="Weekly review & reflection"
+              variant="ghost"
+              size="sm"
+              endContent={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            />
+          </div>
+
+          {/* STREAK OVERVIEW */}
+          <Card variant="teal" padding={5} aria-label="Overall logging streak">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="lt-section-label">Overall logging streak</p>
+
+                <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                  Consecutive days you've logged
+                </p>
+              </div>
+
+              <p className="flex shrink-0 items-baseline gap-1.5">
+                <span className="font-display text-4xl font-semibold tracking-tight text-[var(--color-brand-400)]">
+                  {overallStreak}
+                </span>
+
+                <span className="text-sm text-[var(--color-text-secondary)]">
+                  days
+                </span>
               </p>
             </div>
+          </Card>
 
-            <p className="flex shrink-0 items-baseline gap-1.5">
-              <span className="font-display text-4xl font-semibold tracking-tight text-[var(--color-brand-400)]">
-                {overallStreak}
-              </span>
-
-              <span className="text-sm text-[var(--color-text-secondary)]">
-                days
-              </span>
-            </p>
-          </section>
           {/* WEEKLY PERFORMANCE */}
           {weekly.length > 0 && (
-            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+            <Card padding={5}>
               <SectionHeading
                 title="This week"
                 subtitle="Your daily performance at a glance"
@@ -624,10 +606,11 @@ export default function Dashboard() {
                     <li
                       key={day.date}
                       aria-current={isToday ? 'date' : undefined}
-                      className={`rounded-xl px-1 py-2.5 text-center ${isToday
-                        ? 'bg-[var(--color-brand-600)]/10 ring-1 ring-inset ring-[var(--color-brand-500)]'
-                        : 'bg-[var(--color-bg)]/50'
-                        }`}
+                      className={`rounded-xl px-1 py-2.5 text-center ${
+                        isToday
+                          ? 'bg-[var(--color-brand-600)]/10 ring-1 ring-inset ring-[var(--color-brand-500)]'
+                          : 'bg-[var(--color-bg)]/50'
+                      }`}
                     >
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
                         {label}
@@ -655,7 +638,7 @@ export default function Dashboard() {
                   );
                 })}
               </ul>
-            </section>
+            </Card>
           )}
 
           {/* WEEKLY SHARE */}
@@ -692,7 +675,6 @@ export default function Dashboard() {
         <div
           id="dashboard-panel-insights"
           role="tabpanel"
-          aria-labelledby="dashboard-tab-insights"
           className="space-y-4"
         >
           {/* PERSONALIZED INSIGHTS */}
@@ -704,8 +686,10 @@ export default function Dashboard() {
 
           <MoodHabitCard pattern={moodHabitPattern} />
 
+          <CustomHabitInsightsCard data={customHabitInsights} />
+
           {insight && (
-            <section className="rounded-2xl border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/5 p-4 sm:p-5">
+            <Card variant="teal" padding={5}>
               <div className="flex items-start gap-3">
                 <Lightbulb
                   className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-400)]"
@@ -722,7 +706,7 @@ export default function Dashboard() {
                   </p>
                 </div>
               </div>
-            </section>
+            </Card>
           )}
 
           {/* PERSONAL RECORDS */}
@@ -756,24 +740,23 @@ export default function Dashboard() {
                   value={
                     records.firstAGradeDate
                       ? new Date(
-                        records.firstAGradeDate + 'T12:00:00'
-                      ).toLocaleDateString('en-PK', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric'
-                      })
+                          records.firstAGradeDate + 'T12:00:00'
+                        ).toLocaleDateString('en-PK', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric'
+                        })
                       : '—'
                   }
                 />
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-[var(--color-border)] p-5 text-center">
-                <Medal className="mx-auto h-7 w-7 text-[var(--color-text-muted)]" />
-
-                <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-                  Keep logging to unlock personal records.
-                </p>
-              </div>
+              <EmptyState
+                isCompact
+                icon={<Medal className="h-6 w-6" aria-hidden="true" />}
+                title="No records yet"
+                description="Keep logging to unlock personal records."
+              />
             )}
           </CollapsibleSection>
 
@@ -786,31 +769,30 @@ export default function Dashboard() {
             storageKey="lt-collapse-replacements"
           >
             <div className="mb-4 flex justify-end">
-              <Link
-                to="/replacements"
-                className="group inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--color-brand-400)] no-underline transition-colors hover:bg-[var(--color-brand-600)]/10"
-              >
-                View all
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
+              <Button
+                href="/replacements"
+                label="View all"
+                variant="ghost"
+                size="sm"
+                endContent={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+              />
             </div>
 
             {pairs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--color-border)] p-5 text-center">
-                <RefreshCw className="mx-auto h-7 w-7 text-[var(--color-text-muted)]" />
-
-                <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-                  No pairs yet.
-                </p>
-
-                <Link
-                  to="/replacements"
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brand-400)] no-underline hover:underline"
-                >
-                  Create one
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+              <EmptyState
+                isCompact
+                icon={<RefreshCw className="h-6 w-6" aria-hidden="true" />}
+                title="No pairs yet"
+                description="Pair a habit you want to replace with a positive alternative."
+                actions={
+                  <Button
+                    href="/replacements"
+                    label="Create one"
+                    variant="secondary"
+                    size="sm"
+                  />
+                }
+              />
             ) : (
               <div className="space-y-5">
                 {/* AVERAGE SUCCESS RATE */}
@@ -818,28 +800,19 @@ export default function Dashboard() {
                   <p className="lt-section-label">Average success rate</p>
 
                   <p
-                    className="mt-1 font-display text-3xl font-semibold"
+                    className="mb-2 mt-1 font-display text-3xl font-semibold"
                     style={{ color: rateColor(avgSuccess) }}
                   >
                     {avgSuccess}%
                   </p>
 
-                  <div
-                    role="progressbar"
-                    aria-label="Average success rate"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.min(100, Math.max(0, avgSuccess))}
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--color-border)]"
-                  >
-                    <div
-                      className="h-full rounded-full transition-all duration-500 motion-reduce:transition-none"
-                      style={{
-                        width: `${Math.min(100, Math.max(0, avgSuccess))}%`,
-                        backgroundColor: rateColor(avgSuccess)
-                      }}
-                    />
-                  </div>
+                  <ProgressBar
+                    value={Math.min(100, Math.max(0, avgSuccess))}
+                    max={100}
+                    label="Average success rate"
+                    isLabelHidden
+                    variant={rateVariant(avgSuccess)}
+                  />
                 </div>
 
                 {/* TOP REPLACEMENT PAIRS */}
@@ -855,7 +828,7 @@ export default function Dashboard() {
                           key={pair._id || pair.id}
                           className="py-3 last:pb-0"
                         >
-                          <div className="flex items-baseline justify-between gap-3">
+                          <div className="mb-2 flex items-baseline justify-between gap-3">
                             <p className="min-w-0 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                               {pair.badHabitLabel ||
                                 pair.badHabitName ||
@@ -878,22 +851,13 @@ export default function Dashboard() {
                             </p>
                           </div>
 
-                          <div
-                            role="progressbar"
-                            aria-label="Success rate"
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={Math.min(100, Math.max(0, successRate))}
-                            className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-border)]"
-                          >
-                            <div
-                              className="h-full rounded-full"
-                              style={{
-                                width: `${Math.min(100, Math.max(0, successRate))}%`,
-                                backgroundColor: rateColor(successRate)
-                              }}
-                            />
-                          </div>
+                          <ProgressBar
+                            value={Math.min(100, Math.max(0, successRate))}
+                            max={100}
+                            label="Success rate"
+                            isLabelHidden
+                            variant={rateVariant(successRate)}
+                          />
                         </li>
                       );
                     })}

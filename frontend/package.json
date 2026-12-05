@@ -9,6 +9,9 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.19",
+    "@astryxdesign/theme-neutral": "^0.7.19",
+    "@stylexjs/stylex": "^0.19.2",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.20.0",
     "chart.js": "^4.5.1",
@@ -24,6 +27,8 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.19",
+    "@stylexjs/unplugin": "^0.19.2",
     "@types/react": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
     "vite": "^8.3.0",
