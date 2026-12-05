@@ -55,7 +55,7 @@ test('insights include the weekday pattern next to the existing fields', async (
 
   assert.deepEqual(
     Object.keys(result).sort(),
-    ['insight', 'moodHabitPattern', 'personalFocus', 'records', 'weekdayPattern']
+    ['customHabitInsights', 'insight', 'moodHabitPattern', 'personalFocus', 'records', 'weekdayPattern']
   );
   assert.equal(result.weekdayPattern.totalEntries, 2);
   assert.equal(result.weekdayPattern.days.length, 7);
@@ -133,4 +133,53 @@ test('schedules are loaded for the signed-in user', async () => {
   await analyticsService.getInsights('user-77', 'Asia/Karachi');
 
   assert.deepEqual(seen, ['user-77']);
+});
+// ── Custom habit insights ─────────────────────────────
+
+const customEntry = (i, completed, habitId = 'c1') => {
+  const d = new NativeDate(NativeDate.parse('2026-11-15T12:00:00Z') - i * 86400000);
+  return {
+    date: d.toISOString().slice(0, 10), mood: 3, netScore: 50, grade: 'D',
+    good: {}, bad: {},
+    customHabits: [{ habitId, name: 'Journal', emoji: '📓', type: 'good', completed }]
+  };
+};
+
+test('insights include the custom habit insights', async () => {
+  Entry.find = () => query(Array.from({ length: 10 }, (_, i) => customEntry(i, i < 7)));
+
+  const { customHabitInsights } = await analyticsService.getInsights('u1', 'Asia/Karachi');
+
+  assert.equal(customHabitInsights.habits.length, 1);
+  assert.equal(customHabitInsights.habits[0].name, 'Journal');
+  assert.equal(customHabitInsights.habits[0].logged, 10);
+  assert.equal(customHabitInsights.habits[0].rate, 70);
+});
+
+test('custom habit schedules are used for the custom habit insights', async () => {
+  // Scheduled for Mondays only: of the 10 days 6..15 Nov only Monday 9 Nov counts.
+  Entry.find = () => query(Array.from({ length: 10 }, (_, i) => customEntry(i, true)));
+  CustomHabit.find = () => query([{
+    _id: 'c1',
+    scheduleVersions: [{ from: '2026-01-01', schedule: { type: 'weekdays', days: [1] } }]
+  }]);
+
+  const { customHabitInsights } = await analyticsService.getInsights('u1', 'Asia/Karachi');
+
+  assert.equal(customHabitInsights.habits[0].scheduleType, 'weekdays');
+  assert.equal(customHabitInsights.habits[0].logged, 1); // only Monday 9 Nov in 6..15 Nov
+  assert.equal(customHabitInsights.habits[0].ready, false);
+});
+
+test('the entry query asks for the custom habits', async () => {
+  let selected = '';
+  Entry.find = () => ({
+    select(fields) { selected = fields; return this; },
+    sort() { return this; },
+    lean() { return Promise.resolve([]); }
+  });
+
+  await analyticsService.getInsights('u1', 'Asia/Karachi');
+
+  assert.match(selected, /\bcustomHabits\b/);
 });

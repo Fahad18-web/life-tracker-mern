@@ -15,6 +15,7 @@ const {
 } = require('../utils/dateUtils');
 const { buildWeekdayPattern } = require('../utils/weekdayPattern');
 const { buildMoodHabitPattern } = require('../utils/moodHabitPattern');
+const { buildCustomHabitInsights } = require('../utils/customHabitInsights');
 const {
   SCHEDULE_TYPES,
   calcScheduledStreak,
@@ -389,7 +390,7 @@ class AnalyticsService {
         userId,
         date: { $gte: yearFromStr, $lte: today }
       })
-        .select('date netScore mood grade good bad')
+        .select('date netScore mood grade good bad customHabits')
         .sort({ date: 1 })
         .lean(),
       this._loadSchedules(userId)
@@ -408,6 +409,10 @@ class AnalyticsService {
       // Additive: mood on days a habit was done versus not done (90 days).
       moodHabitPattern: buildMoodHabitPattern(entries, today, {
         schedules: schedules.builtin
+      }),
+      // Additive: rate, trend and best weekday for each custom habit.
+      customHabitInsights: buildCustomHabitInsights(entries, today, {
+        schedules: schedules.custom
       })
     };
   }
