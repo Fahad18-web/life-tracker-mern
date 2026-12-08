@@ -7,15 +7,25 @@ import {
   ArrowRight,
   Ban,
   CheckCircle2,
-  Sparkles
+  Sparkles,
+  Route
 } from 'lucide-react';
 import {
   fetchPairs,
   createPair,
   deletePair,
-  updatePairRules
+  updatePairRules,
+  updatePairPlan
 } from '../api/habitReplacementAPI';
 import { fetchCustomHabits } from '../api/customHabitsAPI';
+import ReplacementPlanFields from '../components/ReplacementPlanFields';
+import {
+  cleanPlanInput,
+  describePlan,
+  getSuggestedCues,
+  planChanged,
+  validatePlan
+} from '../utils/replacementPlan';
 
 const DEFAULT_BAD = [
   { key: 'social', label: 'Social Media', emoji: '📱' },
@@ -66,6 +76,10 @@ export default function HabitReplacementPage() {
   const [windowDays, setWindowDays] = useState(7);
   const [requireBoth, setRequireBoth] = useState(true);
   const [rulesSavingId, setRulesSavingId] = useState(null);
+  const [newPlan, setNewPlan] = useState({ cue: '', action: '' });
+  const [editingPlanId, setEditingPlanId] = useState(null);
+  const [planDraft, setPlanDraft] = useState({ cue: '', action: '' });
+  const [planSavingId, setPlanSavingId] = useState(null);
 
   const badOptions = [
     ...DEFAULT_BAD,
@@ -128,6 +142,9 @@ export default function HabitReplacementPage() {
     const goodOpt = goodOptions.find((o) => o.key === selectedGood);
     if (!badOpt || !goodOpt) return;
 
+    const planError = validatePlan(newPlan);
+    if (planError) return toast.error(planError);
+
     setSaving(true);
     try {
       await createPair({
@@ -143,13 +160,15 @@ export default function HabitReplacementPage() {
           windowDays,
           requireBoth,
           minLoggedDays: 1
-        }
+        },
+        plan: cleanPlanInput(newPlan)
       });
       await reloadPairs();
       setSelectedBad('');
       setSelectedGood('');
       setWindowDays(7);
       setRequireBoth(true);
+      setNewPlan({ cue: '', action: '' });
       toast.success('Replacement pair added');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Could not add pair.');
@@ -181,6 +200,28 @@ export default function HabitReplacementPage() {
       toast.error(err?.response?.data?.message || 'Could not update rules');
     } finally {
       setRulesSavingId(null);
+    }
+  };
+
+  const startPlanEdit = (pair) => {
+    setEditingPlanId(pair._id);
+    setPlanDraft({ cue: pair.plan?.cue || '', action: pair.plan?.action || '' });
+  };
+
+  const savePlan = async (pair, draft) => {
+    const planError = validatePlan(draft);
+    if (planError) return toast.error(planError);
+
+    setPlanSavingId(pair._id);
+    try {
+      await updatePairPlan(pair._id, cleanPlanInput(draft));
+      await reloadPairs();
+      setEditingPlanId(null);
+      toast.success('Plan saved');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not save plan.');
+    } finally {
+      setPlanSavingId(null);
     }
   };
 
@@ -357,6 +398,24 @@ export default function HabitReplacementPage() {
               </p>
             </div>
 
+            <fieldset className="space-y-2 rounded-[var(--radius-control)] border border-[var(--color-border)] p-3">
+              <legend className="flex items-center gap-1.5 px-1 text-sm font-medium text-[var(--color-text)]">
+                <Route className="h-3.5 w-3.5 text-[var(--color-brand-400)]" aria-hidden />
+                If-then plan <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
+              </legend>
+              <ReplacementPlanFields
+                idPrefix="new-plan"
+                cue={newPlan.cue}
+                action={newPlan.action}
+                onChange={setNewPlan}
+                suggestions={getSuggestedCues(selectedBad)}
+                actionPlaceholder={
+                  goodOptions.find((o) => o.key === selectedGood)?.label || 'do my replacement habit'
+                }
+                disabled={saving}
+              />
+            </fieldset>
+
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--color-text-secondary)]">
               <input
                 type="checkbox"
@@ -466,6 +525,71 @@ export default function HabitReplacementPage() {
                       {pair.stats.progressLabel}
                     </p>
                   )}
+
+                  <div className="rounded-xl bg-[var(--color-bg)]/50 p-3">
+                    {editingPlanId === pair._id ? (
+                      <div className="space-y-3">
+                        <ReplacementPlanFields
+                          idPrefix={`plan-${pair._id}`}
+                          cue={planDraft.cue}
+                          action={planDraft.action}
+                          onChange={setPlanDraft}
+                          suggestions={pair.isCustomBad ? [] : getSuggestedCues(pair.badHabit)}
+                          actionPlaceholder={pair.goodHabitLabel}
+                          disabled={planSavingId === pair._id}
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => savePlan(pair, planDraft)}
+                            disabled={planSavingId === pair._id || !planChanged(pair, planDraft)}
+                            className="rounded-[var(--radius-control)] bg-[var(--color-brand-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-brand-500)] disabled:opacity-50"
+                          >
+                            {planSavingId === pair._id ? 'Saving…' : 'Save plan'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPlanId(null)}
+                            disabled={planSavingId === pair._id}
+                            className="rounded-[var(--radius-control)] border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+                          >
+                            Cancel
+                          </button>
+                          {describePlan(pair) && (
+                            <button
+                              type="button"
+                              onClick={() => savePlan(pair, { cue: '', action: '' })}
+                              disabled={planSavingId === pair._id}
+                              className="ml-auto rounded-[var(--radius-control)] px-3 py-1.5 text-xs text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10"
+                            >
+                              Remove plan
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-start gap-2">
+                        <Route
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-400)]"
+                          aria-hidden
+                        />
+                        <p className="min-w-0 flex-1 break-words text-xs leading-relaxed text-[var(--color-text)]">
+                          {describePlan(pair)?.sentence || (
+                            <span className="text-[var(--color-text-muted)]">
+                              No plan yet. Decide in advance what you will do when the urge starts.
+                            </span>
+                          )}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => startPlanEdit(pair)}
+                          className="shrink-0 text-xs font-medium text-[var(--color-brand-400)] hover:underline"
+                        >
+                          {describePlan(pair) ? 'Edit' : 'Add plan'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
 
                   <div className="flex flex-wrap items-center gap-3 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-text-secondary)]">
                     <label className="flex items-center gap-1.5">

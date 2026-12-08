@@ -21,6 +21,15 @@ const RulesSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// "If <cue>, then I will <action>." Both parts are optional short text.
+const PlanSchema = new mongoose.Schema(
+  {
+    cue: { type: String, trim: true, maxlength: 120, default: '' },
+    action: { type: String, trim: true, maxlength: 120, default: '' }
+  },
+  { _id: false }
+);
+
 const HabitReplacementSchema = new mongoose.Schema(
   {
     userId: {
@@ -40,6 +49,11 @@ const HabitReplacementSchema = new mongoose.Schema(
 
     rules: {
       type: RulesSchema,
+      default: () => ({})
+    },
+
+    plan: {
+      type: PlanSchema,
       default: () => ({})
     }
   },

@@ -38,6 +38,19 @@ const updatePairRules = async (req, res, next) => {
   }
 };
 
+const updatePairPlan = async (req, res, next) => {
+  try {
+    const pair = await habitReplacementService.updatePairPlan(
+      req.user._id,
+      req.params.id,
+      req.body?.plan
+    );
+    return success(res, { pair });
+  } catch (err) {
+    next(err);
+  }
+};
+
 const deletePair = async (req, res, next) => {
   try {
     const result = await habitReplacementService.deletePair(req.user._id, req.params.id);
@@ -47,4 +60,10 @@ const deletePair = async (req, res, next) => {
   }
 };
 
-module.exports = { getPairs, createPair, updatePairRules, deletePair };
+module.exports = {
+  getPairs,
+  createPair,
+  updatePairRules,
+  updatePairPlan,
+  deletePair
+};

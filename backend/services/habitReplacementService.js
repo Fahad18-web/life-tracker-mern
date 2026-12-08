@@ -3,6 +3,7 @@
 const HabitReplacement = require('../models/HabitReplacement');
 const Entry = require('../models/Entry');
 const AppError = require('../utils/AppError');
+const { normalizePlan, readPlan } = require('../utils/replacementPlan');
 
 const {
   addDaysToDateString,
@@ -327,6 +328,7 @@ class HabitReplacementService {
     return pairs.map((pair) => ({
       ...pair,
       rules: normalizeRules(pair.rules),
+      plan: readPlan(pair.plan),
       stats: calcStats(
         pair,
         entries,
@@ -345,7 +347,8 @@ class HabitReplacementService {
       goodHabitLabel,
       goodHabitEmoji,
       isCustomGood,
-      rules
+      rules,
+      plan
     } = data;
 
     if (
@@ -367,6 +370,9 @@ class HabitReplacementService {
       );
     }
 
+    // Checked before anything is stored, so a bad plan creates no pair.
+    const cleanPlan = normalizePlan(plan);
+
     const count = await HabitReplacement.countForUser(userId);
 
     if (count >= MAX_PAIRS) {
@@ -386,7 +392,8 @@ class HabitReplacementService {
       goodHabitLabel,
       goodHabitEmoji: goodHabitEmoji || '✅',
       isCustomGood: !!isCustomGood,
-      rules: normalizeRules(rules)
+      rules: normalizeRules(rules),
+      plan: cleanPlan
     });
 
     return pair.toObject();
@@ -406,6 +413,25 @@ class HabitReplacementService {
       ...pair.rules?.toObject?.() || pair.rules,
       ...rules
     });
+
+    await pair.save();
+
+    return pair.toObject();
+  }
+
+  async updatePairPlan(userId, pairId, plan) {
+    const cleanPlan = normalizePlan(plan);
+
+    const pair = await HabitReplacement.findOne({
+      _id: pairId,
+      userId
+    });
+
+    if (!pair) {
+      throw new AppError('Pair not found.', 404);
+    }
+
+    pair.plan = cleanPlan;
 
     await pair.save();
 

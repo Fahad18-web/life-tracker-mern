@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -9,9 +8,19 @@ import {
   Lock,
   Trash2,
   CalendarDays,
-  ShieldAlert,
   Sparkles
 } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { InputGroup } from '@astryxdesign/core/InputGroup';
+import { FormLayout } from '@astryxdesign/core/FormLayout';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Skeleton } from '@astryxdesign/core/Skeleton';
+import { Tooltip } from '@astryxdesign/core/Tooltip';
 import { useAuth } from '../contexts/AuthContext';
 import {
   fetchProfile,
@@ -24,12 +33,12 @@ import { AVATAR_PRESETS } from '../config/avatarPresets';
 import PasswordStrength from '../components/PasswordStrength';
 import { validatePassword } from '../utils/passwordStrength';
 
-const GRADE_COLORS = {
-  A: '#22c55e',
-  B: '#84cc16',
-  C: '#f59e0b',
-  D: '#f97316',
-  F: '#ef4444'
+const GRADE_BADGE_VARIANT = {
+  A: 'success',
+  B: 'green',
+  C: 'warning',
+  D: 'orange',
+  F: 'error'
 };
 
 /**
@@ -51,6 +60,38 @@ function formatCalendarDate(dateString, options = {}) {
     ...options,
     timeZone: 'UTC'
   });
+}
+
+function LoadingProfile() {
+  return (
+    <div className="space-y-6" role="status" aria-busy="true">
+      <span className="sr-only">Loading profile…</span>
+      <div className="space-y-2">
+        <Skeleton width={90} height={14} radius={1} index={0} />
+        <Skeleton width={200} height={32} radius={2} index={1} />
+        <Skeleton width={260} height={16} radius={1} index={2} />
+      </div>
+      <Card padding={6}>
+        <div className="flex items-center gap-4">
+          <Skeleton width={64} height={64} radius="rounded" index={3} />
+          <div className="space-y-2">
+            <Skeleton width={160} height={20} radius={1} index={4} />
+            <Skeleton width={220} height={14} radius={1} index={5} />
+          </div>
+        </div>
+      </Card>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Card key={i} padding={4}>
+            <div className="space-y-2">
+              <Skeleton width="60%" height={12} radius={1} index={6 + i} />
+              <Skeleton width="40%" height={28} radius={2} index={7 + i} />
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function Profile() {
@@ -200,7 +241,7 @@ export default function Profile() {
   };
 
   if (loading) {
-    return <div className="page-loader">Loading profile…</div>;
+    return <LoadingProfile />;
   }
 
   // createdAt is a timestamp, so retain normal timestamp formatting.
@@ -224,15 +265,12 @@ export default function Profile() {
       })
     : '';
 
-  const inputClass =
-    'w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20';
-
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <div>
         <div className="mb-1 inline-flex items-center gap-2 text-[var(--color-brand-400)]">
-          <User className="h-4 w-4" />
+          <User className="h-4 w-4" aria-hidden="true" />
           <span className="text-xs font-semibold uppercase tracking-wider">
             Profile
           </span>
@@ -248,67 +286,71 @@ export default function Profile() {
       </div>
 
       {/* Profile Overview */}
-      <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-start gap-4">
-            <div className="rounded-full border-2 border-[var(--color-brand-500)]/30 p-1">
-              <Avatar
-                avatar={profile?.avatar}
-                name={profile?.name}
-                size={64}
-              />
-            </div>
+      <Card padding={6}>
+        <div className="flex flex-wrap items-start gap-4">
+          <div className="rounded-full border-2 border-[var(--color-brand-500)]/30 p-0.5">
+            <Avatar
+              avatar={profile?.avatar}
+              name={profile?.name}
+              size={64}
+            />
+          </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="text-lg font-semibold text-[var(--color-text)]">
-                {profile?.name}
-              </p>
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-semibold text-[var(--color-text)]">
+              {profile?.name}
+            </p>
 
-              <p className="break-all text-sm text-[var(--color-text-secondary)]">
-                {profile?.email}
-              </p>
+            <p className="break-all text-sm text-[var(--color-text-secondary)]">
+              {profile?.email}
+            </p>
 
-              <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-                <CalendarDays className="h-3.5 w-3.5" />
-                Member since {joinedDate}
-              </div>
-            </div>
-
-            <div className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-success)]/30 bg-[var(--color-success)]/10 px-3 py-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--color-success)]" />
-              <span className="text-xs font-medium text-[var(--color-success)]">
-                LifeTracker Member
-              </span>
+            <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Member since {joinedDate}</span>
             </div>
           </div>
 
-          <div className="mt-6 border-t border-[var(--color-border)] pt-5">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-              Choose avatar
-            </p>
+          <Badge
+            variant="success"
+            icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
+            label="LifeTracker Member"
+          />
+        </div>
 
-            <div className="flex flex-wrap gap-2">
+        <Divider className="my-5" />
+
+        <div>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            Choose avatar
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <Tooltip content="Use initials">
               <button
                 type="button"
-                title="Use initials"
+                aria-label="Use initials"
+                aria-pressed={!profile?.avatar}
                 onClick={() => handleAvatarSelect(null)}
                 className={`flex h-11 w-11 items-center justify-center rounded-full border text-xs font-bold transition ${
                   !profile?.avatar
-                    ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)] ring-2 ring-[var(--color-brand-500)]/20'
+                    ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)] ring-2 ring-[var(--color-brand-500)]/25'
                     : 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-brand-500)]'
                 }`}
               >
                 {initials}
               </button>
+            </Tooltip>
 
-              {AVATAR_PRESETS.map((p) => {
-                const active = profile?.avatar === p.id;
+            {AVATAR_PRESETS.map((p) => {
+              const active = profile?.avatar === p.id;
 
-                return (
+              return (
+                <Tooltip key={p.id} content={p.label}>
                   <button
-                    key={p.id}
                     type="button"
-                    title={p.label}
+                    aria-label={`Select ${p.label} avatar`}
+                    aria-pressed={active}
                     onClick={() => handleAvatarSelect(p.id)}
                     className={`rounded-full border p-0.5 transition ${
                       active
@@ -318,17 +360,20 @@ export default function Profile() {
                   >
                     <Avatar avatar={p.id} name={p.label} size={40} />
                   </button>
-                );
-              })}
-            </div>
+                </Tooltip>
+              );
+            })}
           </div>
         </div>
-      </section>
+      </Card>
 
       {/* Account Statistics */}
       {stats && (
-        <section>
-          <h2 className="mb-3 text-sm font-semibold text-[var(--color-text)]">
+        <section aria-labelledby="profile-stats-heading">
+          <h2
+            id="profile-stats-heading"
+            className="mb-3 text-sm font-semibold text-[var(--color-text)]"
+          >
             Account Stats
           </h2>
 
@@ -355,10 +400,7 @@ export default function Profile() {
                 sub: bestScoreDateLabel
               }
             ].map((s) => (
-              <div
-                key={s.label}
-                className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-brand-500)]/40"
-              >
+              <Card key={s.label} padding={4}>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
                   {s.label}
                 </p>
@@ -372,13 +414,13 @@ export default function Profile() {
                     {s.sub}
                   </p>
                 )}
-              </div>
+              </Card>
             ))}
           </div>
 
           {stats.gradeCounts &&
             Object.keys(stats.gradeCounts).length > 0 && (
-              <div className="mt-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+              <Card padding={4} className="mt-3">
                 <p className="mb-3 text-sm font-medium text-[var(--color-text-secondary)]">
                   Grade Distribution
                 </p>
@@ -387,24 +429,15 @@ export default function Profile() {
                   {['A', 'B', 'C', 'D', 'F'].map(
                     (g) =>
                       stats.gradeCounts[g] && (
-                        <span
+                        <Badge
                           key={g}
-                          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
-                          style={{
-                            color: GRADE_COLORS[g],
-                            borderColor: `${GRADE_COLORS[g]}55`,
-                            background: `${GRADE_COLORS[g]}18`
-                          }}
-                        >
-                          {g}
-                          <span className="opacity-80">
-                            × {stats.gradeCounts[g]}
-                          </span>
-                        </span>
+                          variant={GRADE_BADGE_VARIANT[g] || 'neutral'}
+                          label={`${g} × ${stats.gradeCounts[g]}`}
+                        />
                       )
                   )}
                 </div>
-              </div>
+              </Card>
             )}
         </section>
       )}
@@ -412,10 +445,10 @@ export default function Profile() {
       {/* Account Settings */}
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Edit Profile */}
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-          <div className="mb-5 flex items-center gap-3 border-b border-[var(--color-border)] pb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/10">
-              <User className="h-5 w-5 text-[var(--color-brand-400)]" />
+        <Card padding={5}>
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12">
+              <User className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden="true" />
             </div>
 
             <h2 className="text-sm font-semibold text-[var(--color-text)]">
@@ -423,65 +456,56 @@ export default function Profile() {
             </h2>
           </div>
 
+          <Divider className="mb-5" />
+
           <form onSubmit={handleEditSave} className="space-y-4">
-            <div>
-              <label
-                htmlFor="profile-name"
-                className="mb-1.5 block text-sm text-[var(--color-text-secondary)]"
-              >
-                Full Name
-              </label>
-
-              <input
+            <FormLayout defaultOptionality="required">
+              <TextInput
                 id="profile-name"
-                name="name"
+                htmlName="name"
                 type="text"
-                required
-                maxLength={60}
+                label="Full Name"
+                isRequired
+                size="lg"
+                width="100%"
                 value={editForm.name}
-                onChange={(e) =>
-                  setEditForm((p) => ({ ...p, name: e.target.value }))
+                onChange={(value) =>
+                  setEditForm((p) => ({ ...p, name: value.slice(0, 60) }))
                 }
-                className={inputClass}
               />
-            </div>
 
-            <div>
-              <label
-                htmlFor="profile-email"
-                className="mb-1.5 block text-sm text-[var(--color-text-secondary)]"
-              >
-                Email
-              </label>
-
-              <input
+              <TextInput
                 id="profile-email"
-                name="email"
+                htmlName="email"
                 type="email"
-                required
+                label="Email"
+                isRequired
+                size="lg"
+                width="100%"
                 value={editForm.email}
-                onChange={(e) =>
-                  setEditForm((p) => ({ ...p, email: e.target.value }))
+                onChange={(value) =>
+                  setEditForm((p) => ({ ...p, email: value }))
                 }
-                className={inputClass}
               />
-            </div>
+            </FormLayout>
 
-            <button
+            <Button
               type="submit"
-              disabled={editSaving}
-              className="w-full rounded-xl bg-[var(--color-brand-600)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-500)] disabled:opacity-50"
-            >
-              {editSaving ? 'Saving…' : 'Save Changes'}
-            </button>
+              variant="primary"
+              size="lg"
+              width="100%"
+              isLoading={editSaving}
+              isDisabled={editSaving}
+              label={editSaving ? 'Saving…' : 'Save Changes'}
+            />
           </form>
-        </section>
+        </Card>
 
         {/* Change Password */}
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-          <div className="mb-5 flex items-center gap-3 border-b border-[var(--color-border)] pb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/10">
-              <Lock className="h-5 w-5 text-[var(--color-brand-400)]" />
+        <Card padding={5}>
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12">
+              <Lock className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden="true" />
             </div>
 
             <h2 className="text-sm font-semibold text-[var(--color-text)]">
@@ -489,157 +513,153 @@ export default function Profile() {
             </h2>
           </div>
 
+          <Divider className="mb-5" />
+
           <form onSubmit={handlePassSave} className="space-y-4">
-            {[
-              {
-                key: 'currentPassword',
-                label: 'Current Password',
-                vis: 'current'
-              },
-              {
-                key: 'newPassword',
-                label: 'New Password',
-                vis: 'new'
-              },
-              {
-                key: 'confirmPassword',
-                label: 'Confirm New Password',
-                vis: 'confirm'
-              }
-            ].map((f) => (
-              <div key={f.key}>
-                <label
-                  htmlFor={`pass-${f.vis}`}
-                  className="mb-1.5 block text-sm text-[var(--color-text-secondary)]"
-                >
-                  {f.label}
-                </label>
+            <FormLayout defaultOptionality="required">
+              {[
+                {
+                  key: 'currentPassword',
+                  label: 'Current Password',
+                  vis: 'current'
+                },
+                {
+                  key: 'newPassword',
+                  label: 'New Password',
+                  vis: 'new'
+                },
+                {
+                  key: 'confirmPassword',
+                  label: 'Confirm New Password',
+                  vis: 'confirm'
+                }
+              ].map((f) => (
+                <div key={f.key}>
+                  <InputGroup label={f.label} size="lg" isRequired>
+                    <TextInput
+                      id={`pass-${f.vis}`}
+                      htmlName={f.key}
+                      type={passVisible[f.vis] ? 'text' : 'password'}
+                      label={f.label}
+                      isLabelHidden
+                      isRequired
+                      size="lg"
+                      width="100%"
+                      value={passForm[f.key]}
+                      onChange={(value) =>
+                        setPassForm((p) => ({
+                          ...p,
+                          [f.key]: value
+                        }))
+                      }
+                      placeholder={
+                        f.key === 'newPassword'
+                          ? 'Min 8 characters'
+                          : '••••••••'
+                      }
+                      autoComplete={
+                        f.key === 'currentPassword'
+                          ? 'current-password'
+                          : 'new-password'
+                      }
+                    />
 
-                <div className="relative">
-                  <input
-                    id={`pass-${f.vis}`}
-                    name={f.key}
-                    type={passVisible[f.vis] ? 'text' : 'password'}
-                    required
-                    value={passForm[f.key]}
-                    onChange={(e) =>
-                      setPassForm((p) => ({
-                        ...p,
-                        [f.key]: e.target.value
-                      }))
-                    }
-                    className={`${inputClass} pr-11`}
-                    placeholder={
-                      f.key === 'newPassword'
-                        ? 'Min 8 characters'
-                        : '••••••••'
-                    }
-                    autoComplete={
-                      f.key === 'currentPassword'
-                        ? 'current-password'
-                        : 'new-password'
-                    }
-                  />
+                    <IconButton
+                      icon={
+                        passVisible[f.vis] ? (
+                          <EyeOff className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                        )
+                      }
+                      label={
+                        passVisible[f.vis] ? 'Hide password' : 'Show password'
+                      }
+                      variant="ghost"
+                      size="lg"
+                      onClick={() =>
+                        setPassVisible((p) => ({
+                          ...p,
+                          [f.vis]: !p[f.vis]
+                        }))
+                      }
+                    />
+                  </InputGroup>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPassVisible((p) => ({
-                        ...p,
-                        [f.vis]: !p[f.vis]
-                      }))
-                    }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-brand-400)]"
-                    aria-label="Toggle password"
-                  >
-                    {passVisible[f.vis] ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
+                  {f.key === 'newPassword' && (
+                    <PasswordStrength password={passForm.newPassword} />
+                  )}
                 </div>
+              ))}
+            </FormLayout>
 
-                {f.key === 'newPassword' && (
-                  <PasswordStrength password={passForm.newPassword} />
-                )}
-              </div>
-            ))}
-
-            <button
+            <Button
               type="submit"
-              disabled={passSaving}
-              className="w-full rounded-xl bg-[var(--color-brand-600)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-500)] disabled:opacity-50"
-            >
-              {passSaving ? 'Saving…' : 'Update Password'}
-            </button>
+              variant="primary"
+              size="lg"
+              width="100%"
+              isLoading={passSaving}
+              isDisabled={passSaving}
+              label={passSaving ? 'Saving…' : 'Update Password'}
+            />
           </form>
-        </section>
+        </Card>
       </div>
 
       {/* Danger Zone */}
-      <section className="overflow-hidden rounded-2xl border border-[var(--color-danger)]/30 bg-[var(--color-surface)]">
-        <div className="flex items-center gap-3 border-b border-[var(--color-danger)]/20 bg-[var(--color-danger)]/5 px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-danger)]/10">
-            <ShieldAlert className="h-5 w-5 text-[var(--color-danger)]" />
-          </div>
+      <Card padding={5}>
+        <Banner
+          status="error"
+          collapsible={false}
+          title="Danger Zone"
+          description="Deleting your account permanently removes all entries, habits, and data. This cannot be undone."
+        />
 
-          <h2 className="text-sm font-semibold text-[var(--color-danger)]">
-            Danger Zone
-          </h2>
-        </div>
-
-        <div className="p-5">
-          <div className="mb-4 flex items-start gap-3">
-            <Trash2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-danger)]" />
-
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              Deleting your account permanently removes all entries, habits,
-              and data. This cannot be undone.
-            </p>
-          </div>
-
+        <div className="mt-4">
           {!deleteConfirm ? (
-            <button
-              type="button"
+            <Button
+              variant="destructive"
+              icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+              label="Delete Account"
               onClick={() => setDeleteConfirm(true)}
-              className="rounded-xl border border-[var(--color-danger)]/40 px-4 py-2 text-sm font-semibold text-[var(--color-danger)] transition hover:bg-[var(--color-danger)]/10"
-            >
-              Delete Account
-            </button>
+            />
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <input
-                type="password"
-                placeholder="Enter password to confirm"
-                value={deletePass}
-                onChange={(e) => setDeletePass(e.target.value)}
-                className={inputClass}
+              <div className="min-w-0 flex-1">
+                <TextInput
+                  type="password"
+                  label="Confirm password"
+                  isLabelHidden
+                  placeholder="Enter password to confirm"
+                  size="lg"
+                  width="100%"
+                  value={deletePass}
+                  onChange={(value) => setDeletePass(value)}
+                />
+              </div>
+
+              <Button
+                variant="destructive"
+                size="lg"
+                isLoading={deleteLoading}
+                isDisabled={deleteLoading}
+                label={deleteLoading ? 'Deleting…' : 'Confirm Delete'}
+                onClick={handleDelete}
               />
 
-              <button
-                type="button"
-                disabled={deleteLoading}
-                onClick={handleDelete}
-                className="shrink-0 rounded-xl bg-[var(--color-danger)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
-              >
-                {deleteLoading ? 'Deleting…' : 'Confirm Delete'}
-              </button>
-
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="lg"
+                label="Cancel"
                 onClick={() => {
                   setDeleteConfirm(false);
                   setDeletePass('');
                 }}
-                className="shrink-0 rounded-xl border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg)]"
-              >
-                Cancel
-              </button>
+              />
             </div>
           )}
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

@@ -5,13 +5,10 @@ import {
   Sun,
   Moon,
   Menu,
-  X,
   CheckCircle2,
   Calculator,
   Smile,
-  TrendingUp,
   Flame,
-  CalendarDays,
   ArrowRight,
   ShieldCheck,
   Sparkles,
@@ -20,10 +17,29 @@ import {
   BarChart3,
   Check,
   RotateCcw,
-  Compass,
-  Award,
-  Target
+  Sunrise,
+  Dumbbell,
+  BookOpen,
+  HeartHandshake,
+  Laptop,
+  BedDouble,
+  Salad,
+  Droplets,
+  Smartphone,
+  Utensils,
+  Frown,
+  Meh,
+  Laugh,
+  Lightbulb,
+  X
 } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Card } from '@astryxdesign/core/Card';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
+import { Collapsible, CollapsibleGroup } from '@astryxdesign/core/Collapsible';
 import { useTheme } from '../contexts/ThemeContext';
 import Seo from '../components/seo/Seo';
 import JsonLd from '../components/seo/JsonLd';
@@ -37,28 +53,29 @@ import {
 } from '../config/seo';
 
 const GOOD_HABITS = [
-  { emoji: '🌅', label: 'Morning Routine', category: 'Routine' },
-  { emoji: '🏃', label: 'Exercise', category: 'Health' },
-  { emoji: '📖', label: 'Quran & Reading', category: 'Spirit' },
-  { emoji: '🤲', label: 'Daily Prayer', category: 'Spirit' },
-  { emoji: '💻', label: 'Coding Practice', category: 'Focus' },
-  { emoji: '😴', label: 'Quality Sleep', category: 'Health' },
-  { emoji: '🥗', label: 'Healthy Diet', category: 'Health' },
-  { emoji: '💧', label: 'Hydration', category: 'Health' }
+  { icon: Sunrise, label: 'Morning Routine', category: 'Routine' },
+  { icon: Dumbbell, label: 'Exercise', category: 'Health' },
+  { icon: BookOpen, label: 'Quran & Reading', category: 'Spirit' },
+  { icon: HeartHandshake, label: 'Daily Prayer', category: 'Spirit' },
+  { icon: Laptop, label: 'Coding Practice', category: 'Focus' },
+  { icon: BedDouble, label: 'Quality Sleep', category: 'Health' },
+  { icon: Salad, label: 'Healthy Diet', category: 'Health' },
+  { icon: Droplets, label: 'Hydration', category: 'Health' }
 ];
 
 const BAD_HABITS = [
-  { emoji: '📱', label: 'Excessive Social Media', impact: 'Attention' },
-  { emoji: '⏰', label: 'Procrastination', impact: 'Time' },
-  { emoji: '🍔', label: 'Junk Food', impact: 'Health' },
-  { emoji: '🌙', label: 'Sleeping Late', impact: 'Energy' },
-  { emoji: '🕌', label: 'Missing Fajr', impact: 'Spirit' }
+  { icon: Smartphone, label: 'Excessive Social Media', impact: 'Attention' },
+  { icon: Clock, label: 'Procrastination', impact: 'Time' },
+  { icon: Utensils, label: 'Junk Food', impact: 'Health' },
+  { icon: Moon, label: 'Sleeping Late', impact: 'Energy' },
+  { icon: Sunrise, label: 'Missing Fajr', impact: 'Spirit' }
 ];
 
 const GRADES = [
   {
     grade: 'A',
     range: '85+',
+    badgeVariant: 'success',
     tone: 'success',
     label: 'Exceptional Day',
     desc: 'Deep focus, spiritual connection, and consistent positive momentum.'
@@ -66,6 +83,7 @@ const GRADES = [
   {
     grade: 'B',
     range: '70–84',
+    badgeVariant: 'teal',
     tone: 'brand',
     label: 'Strong Progress',
     desc: 'Most healthy habits completed; minor slips with solid recovery.'
@@ -73,6 +91,7 @@ const GRADES = [
   {
     grade: 'C',
     range: '55–69',
+    badgeVariant: 'warning',
     tone: 'warning',
     label: 'Balanced Day',
     desc: 'Baseline consistency maintained, with clear areas to strengthen tomorrow.'
@@ -80,6 +99,7 @@ const GRADES = [
   {
     grade: 'D',
     range: '40–54',
+    badgeVariant: 'orange',
     tone: 'warning',
     label: 'Challenging Day',
     desc: 'Off-track on key habits; honest awareness is the first step to reset.'
@@ -87,6 +107,7 @@ const GRADES = [
   {
     grade: 'F',
     range: '<40',
+    badgeVariant: 'error',
     tone: 'danger',
     label: 'Reset & Rebuild',
     desc: 'A tough day without judgment. Tomorrow is a completely fresh page.'
@@ -94,11 +115,11 @@ const GRADES = [
 ];
 
 const MOOD_OPTIONS = [
-  { value: 1, emoji: '😔', label: 'Low' },
-  { value: 2, emoji: '😐', label: 'Meh' },
-  { value: 3, emoji: '🙂', label: 'Good' },
-  { value: 4, emoji: '😌', label: 'Calm' },
-  { value: 5, emoji: '🌟', label: 'Great' }
+  { value: 1, icon: Frown, label: 'Low' },
+  { value: 2, icon: Meh, label: 'Meh' },
+  { value: 3, icon: Smile, label: 'Good' },
+  { value: 4, icon: Smile, label: 'Calm' },
+  { value: 5, icon: Laugh, label: 'Great' }
 ];
 
 const STEPS = [
@@ -120,6 +141,14 @@ const STEPS = [
     title: 'Compound Habits & Replacement',
     desc: 'Monitor multi-day habit replacement windows, cultivate streaks that inspire genuine pride, and review 7-day and 30-day trajectory curves.'
   }
+];
+
+const NAV_LINKS = [
+  { href: '#features', label: 'Features' },
+  { href: '#habits', label: 'Habits' },
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#grades', label: 'Grades' },
+  { href: '#faq', label: 'FAQs' }
 ];
 
 export default function LandingPage() {
@@ -147,11 +176,11 @@ export default function LandingPage() {
   }, [demoGood, demoBad]);
 
   const demoGrade = useMemo(() => {
-    if (demoScore >= 85) return { grade: 'A', tone: 'success', label: 'Grade A' };
-    if (demoScore >= 70) return { grade: 'B', tone: 'brand', label: 'Grade B' };
-    if (demoScore >= 55) return { grade: 'C', tone: 'warning', label: 'Grade C' };
-    if (demoScore >= 40) return { grade: 'D', tone: 'warning', label: 'Grade D' };
-    return { grade: 'F', tone: 'danger', label: 'Grade F' };
+    if (demoScore >= 85) return { grade: 'A', variant: 'success', label: 'Grade A' };
+    if (demoScore >= 70) return { grade: 'B', variant: 'teal', label: 'Grade B' };
+    if (demoScore >= 55) return { grade: 'C', variant: 'warning', label: 'Grade C' };
+    if (demoScore >= 40) return { grade: 'D', variant: 'orange', label: 'Grade D' };
+    return { grade: 'F', variant: 'error', label: 'Grade F' };
   }, [demoScore]);
 
   const toggleDemoGood = (label) => {
@@ -191,30 +220,10 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [menuOpen]);
-
   const go = (path) => {
     setMenuOpen(false);
     navigate(path);
   };
-
-  const closeMenu = () => setMenuOpen(false);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--color-bg)] text-[var(--color-text)] transition-colors duration-200">
@@ -225,196 +234,147 @@ export default function LandingPage() {
 
       {/* ── HEADER NAVIGATION ─────────────────────────────────── */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
           scrolled
-            ? 'border-b border-[var(--color-border)] bg-[var(--color-bg)]/85 shadow-sm backdrop-blur-xl'
-            : 'border-b border-transparent bg-transparent'
+            ? 'border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-sm'
+            : 'border-b border-transparent bg-[var(--color-bg)]/80 backdrop-blur-xs'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           {/* Brand Logo */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="group flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left transition"
+            className="flex shrink-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left"
             aria-label="LifeTracker Home"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)] ring-1 ring-[var(--color-brand-500)]/20 transition group-hover:scale-105 group-hover:bg-[var(--color-brand-600)]/25">
-              <Leaf className="h-4 w-4" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/14 text-[var(--color-brand-400)]">
+              <Leaf className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="font-display text-base font-semibold tracking-tight text-[var(--color-text)]">
               LifeTracker
             </span>
           </button>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]/70 px-4 py-1.5 backdrop-blur-md md:flex" aria-label="Landing Page Navigation">
-            <a
-              href="#features"
-              className="rounded-lg px-3 py-1 text-sm text-[var(--color-text-secondary)] transition hover:text-[var(--color-text)]"
-            >
-              Features
-            </a>
-            <a
-              href="#habits"
-              className="rounded-lg px-3 py-1 text-sm text-[var(--color-text-secondary)] transition hover:text-[var(--color-text)]"
-            >
-              Habits
-            </a>
-            <a
-              href="#how-it-works"
-              className="rounded-lg px-3 py-1 text-sm text-[var(--color-text-secondary)] transition hover:text-[var(--color-text)]"
-            >
-              How it works
-            </a>
-            <a
-              href="#grades"
-              className="rounded-lg px-3 py-1 text-sm text-[var(--color-text-secondary)] transition hover:text-[var(--color-text)]"
-            >
-              Grades
-            </a>
-            <a
-              href="#faq"
-              className="rounded-lg px-3 py-1 text-sm text-[var(--color-text-secondary)] transition hover:text-[var(--color-text)]"
-            >
-              FAQs
-            </a>
+          {/* Desktop Navigation Links (lg+ prevents 768px tablet overlap) */}
+          <nav
+            className="hidden items-center gap-1 lg:flex"
+            aria-label="Landing Page Navigation"
+          >
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--color-text-secondary)] no-underline transition hover:bg-[var(--color-surface)] hover:text-[var(--color-text)]"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
-          {/* Right Action Controls */}
-          <div className="hidden items-center gap-2.5 sm:flex">
-            <button
-              type="button"
+          {/* Right Action Controls (lg+) */}
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            <IconButton
+              icon={theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              tooltip={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              variant="ghost"
+              size="sm"
               onClick={toggleTheme}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition hover:border-[var(--color-brand-500)]/40 hover:text-[var(--color-brand-400)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-500)]"
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => go('/login')}
-              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-medium text-[var(--color-text)] transition hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-2)]"
-            >
-              Sign in
-            </button>
-
-            <button
-              type="button"
-              onClick={() => go('/register')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-600)] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-[var(--color-brand-600)]/20 transition hover:-translate-y-0.5 hover:bg-[var(--color-brand-500)] active:translate-y-0"
-            >
-              Get Started
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 sm:hidden">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] transition"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation Drawer */}
-        {menuOpen && (
-          <>
-            <div
-              className="fixed inset-0 top-16 z-40 bg-black/50 backdrop-blur-xs sm:hidden"
-              onClick={closeMenu}
-              aria-hidden="true"
             />
 
-            <div
-              className="relative z-50 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-5 shadow-2xl sm:hidden"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Navigation Menu"
-            >
-              <div className="mb-4 flex flex-col gap-1">
-                <a
-                  href="#features"
-                  onClick={closeMenu}
-                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
-                >
-                  Features
-                </a>
-                <a
-                  href="#habits"
-                  onClick={closeMenu}
-                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
-                >
-                  Habits
-                </a>
-                <a
-                  href="#how-it-works"
-                  onClick={closeMenu}
-                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
-                >
-                  How it works
-                </a>
-                <a
-                  href="#grades"
-                  onClick={closeMenu}
-                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
-                >
-                  Daily Grades
-                </a>
-                <a
-                  href="#faq"
-                  onClick={closeMenu}
-                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
-                >
-                  FAQs
-                </a>
-              </div>
+            <Button
+              label="Sign in"
+              variant="ghost"
+              size="md"
+              onClick={() => go('/login')}
+            />
 
-              <div className="flex flex-col gap-2.5 border-t border-[var(--color-border)] pt-4">
-                <button
-                  type="button"
-                  onClick={() => go('/register')}
-                  className="w-full rounded-xl bg-[var(--color-brand-600)] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[var(--color-brand-500)]"
-                >
-                  Create Free Account
-                </button>
+            <Button
+              label="Get Started"
+              variant="primary"
+              size="md"
+              endContent={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+              onClick={() => go('/register')}
+            />
+          </div>
 
-                <button
-                  type="button"
-                  onClick={() => go('/login')}
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-text)] transition hover:bg-[var(--color-surface)]"
-                >
-                  Sign in
-                </button>
-              </div>
-            </div>
-          </>
-        )}
+          {/* Mobile & Tablet Menu Controls (<lg) */}
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+            <IconButton
+              icon={theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              label="Toggle theme"
+              variant="ghost"
+              size="sm"
+              onClick={toggleTheme}
+            />
+            <IconButton
+              icon={<Menu className="h-4 w-4" />}
+              label="Open menu"
+              variant="secondary"
+              size="sm"
+              onClick={() => setMenuOpen(true)}
+            />
+          </div>
+        </div>
       </header>
 
+      {/* Mobile & Tablet Drawer */}
+      <Drawer
+        isOpen={menuOpen}
+        onOpenChange={setMenuOpen}
+        side="end"
+        width={300}
+        label="Navigation Menu"
+      >
+        <div className="flex h-full flex-col">
+          <DrawerHeader
+            title="LifeTracker"
+            subtitle="Navigation"
+            onOpenChange={setMenuOpen}
+          />
+
+          <nav className="flex flex-1 flex-col gap-1 py-2" aria-label="Mobile navigation">
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] no-underline transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <Divider className="my-3" />
+
+          <div className="flex flex-col gap-2">
+            <Button
+              label="Create Free Account"
+              variant="primary"
+              size="lg"
+              width="100%"
+              onClick={() => go('/register')}
+            />
+            <Button
+              label="Sign in"
+              variant="secondary"
+              size="lg"
+              width="100%"
+              onClick={() => go('/login')}
+            />
+          </div>
+        </div>
+      </Drawer>
+
       {/* ── HERO SECTION ────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden border-b border-[var(--color-border)] px-4 pb-20 pt-28 sm:px-6 sm:pb-24 sm:pt-36">
+      <section className="relative isolate overflow-hidden border-b border-[var(--color-border)] px-4 pb-20 pt-28 sm:px-6 sm:pb-24 sm:pt-32">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           {/* Left Column: Mission & CTAs */}
           <div className="text-center lg:text-left">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/10 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-brand-400)] shadow-xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-brand-400)] animate-pulse" />
-              <span>Mindful Lifestyle & Islamic Habit Tracking</span>
+            <div className="mb-5 flex justify-center lg:justify-start">
+              <Badge variant="teal" label="Mindful Lifestyle & Habit Tracking" />
             </div>
 
             <h1 className="mx-auto max-w-2xl font-display text-4xl font-semibold leading-[1.12] tracking-tight text-[var(--color-text)] sm:text-5xl lg:mx-0">
@@ -429,37 +389,35 @@ export default function LandingPage() {
               genuine net score and streaks grow. Replace bad habits through real multi-day progress — with no ads or social noise.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start">
-              <button
-                type="button"
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <Button
+                label="Start Your Free Streak"
+                variant="primary"
+                size="lg"
+                endContent={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 onClick={() => go('/register')}
-                className="group inline-flex items-center gap-2.5 rounded-xl bg-[var(--color-brand-600)] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[var(--color-brand-600)]/20 transition hover:-translate-y-0.5 hover:bg-[var(--color-brand-500)] hover:shadow-xl active:translate-y-0"
-              >
-                Start Your Free Streak
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
+              />
 
-              <button
-                type="button"
+              <Button
+                label="Sign in to Today's Log"
+                variant="secondary"
+                size="lg"
                 onClick={() => go('/login')}
-                className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-3.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-brand-500)]/40 hover:bg-[var(--color-surface-2)]"
-              >
-                Sign in to Today's Log
-              </button>
+              />
             </div>
 
             {/* Credibility and Reassurance Trust Signals */}
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-[var(--color-text-muted)] lg:justify-start">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-brand-400)]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-brand-400)]" aria-hidden="true" />
                 100% Free to use
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--color-brand-400)]" />
-                Private & exportable data
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--color-brand-400)]" aria-hidden="true" />
+                Private &amp; exportable data
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--color-brand-400)]" />
+                <Sparkles className="h-3.5 w-3.5 text-[var(--color-brand-400)]" aria-hidden="true" />
                 No ads or vanity feeds
               </span>
             </div>
@@ -467,9 +425,9 @@ export default function LandingPage() {
 
           {/* Right Column: Live Interactive Demo Preview */}
           <div className="relative mx-auto w-full max-w-lg">
-            <div className="relative rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl shadow-black/20 sm:p-6">
+            <Card padding={5} elevation="low">
               {/* Card Header with Live Score Preview */}
-              <div className="mb-4 flex items-center justify-between border-b border-[var(--color-border)] pb-4">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[var(--color-success)]" />
@@ -477,39 +435,28 @@ export default function LandingPage() {
                       Interactive Preview
                     </span>
                   </div>
-                  <h3 className="mt-0.5 text-base font-semibold text-[var(--color-text)]">
-                    Today's Evening Check-in
-                  </h3>
+                  <h2 className="mt-0.5 text-base font-semibold text-[var(--color-text)]">
+                    Today&apos;s Evening Check-in
+                  </h2>
                 </div>
 
-                {/* Dynamic Net Score Badge */}
-                <div className="flex items-center gap-2 rounded-2xl border border-[var(--color-brand-500)]/30 bg-[var(--color-brand-600)]/10 px-3.5 py-1.5">
+                <div className="flex items-center gap-2.5">
                   <div className="text-right">
                     <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
                       Net Score
                     </div>
-                    <div className="font-display text-lg font-bold leading-none text-[var(--color-brand-400)]">
+                    <div className="font-display text-xl font-bold leading-none text-[var(--color-brand-400)]">
                       {demoScore}
                     </div>
                   </div>
-                  <span
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold text-white shadow-xs ${
-                      demoGrade.tone === 'success'
-                        ? 'bg-[var(--color-success)]'
-                        : demoGrade.tone === 'brand'
-                          ? 'bg-[var(--color-brand-600)]'
-                          : demoGrade.tone === 'warning'
-                            ? 'bg-[var(--color-warning)] text-stone-900'
-                            : 'bg-[var(--color-danger)]'
-                    }`}
-                  >
-                    {demoGrade.grade}
-                  </span>
+                  <Badge variant={demoGrade.variant} label={demoGrade.grade} />
                 </div>
               </div>
 
-              {/* Good Habits Interactive Toggles */}
-              <div className="mb-3.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3.5">
+              <Divider className="mb-4" />
+
+              {/* Good Habits Interactive Toggles (1 col on 375px prevents truncation) */}
+              <div className="mb-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3.5">
                 <div className="mb-2.5 flex items-center justify-between">
                   <span className="text-xs font-semibold text-[var(--color-text)]">
                     Good Habits Completed
@@ -519,32 +466,39 @@ export default function LandingPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {GOOD_HABITS.slice(0, 4).map((habit) => {
                     const isChecked = demoGood.includes(habit.label);
+                    const HabitIcon = habit.icon;
                     return (
                       <button
                         key={habit.label}
                         type="button"
+                        aria-pressed={isChecked}
                         onClick={() => toggleDemoGood(habit.label)}
-                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition ${
+                        className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
                           isChecked
-                            ? 'border-[var(--color-success)]/40 bg-[var(--color-success)]/10 text-[var(--color-text)]'
+                            ? 'border-[var(--color-success)]/45 bg-[var(--color-success)]/10 text-[var(--color-text)]'
                             : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)]'
                         }`}
                       >
-                        <span className="flex items-center gap-1.5 truncate">
-                          <span>{habit.emoji}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <HabitIcon
+                            className={`h-3.5 w-3.5 shrink-0 ${
+                              isChecked ? 'text-[var(--color-success)]' : 'text-[var(--color-text-muted)]'
+                            }`}
+                            aria-hidden="true"
+                          />
                           <span className="truncate">{habit.label}</span>
                         </span>
                         <span
-                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
+                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                             isChecked
                               ? 'border-[var(--color-success)] bg-[var(--color-success)] text-white'
                               : 'border-[var(--color-border)] bg-transparent'
                           }`}
                         >
-                          {isChecked && <Check className="h-3 w-3 stroke-[3]" />}
+                          {isChecked && <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />}
                         </span>
                       </button>
                     );
@@ -553,7 +507,7 @@ export default function LandingPage() {
               </div>
 
               {/* Habits to Avoid Toggles */}
-              <div className="mb-3.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3.5">
+              <div className="mb-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3.5">
                 <div className="mb-2.5 flex items-center justify-between">
                   <span className="text-xs font-semibold text-[var(--color-text)]">
                     Habits to Avoid (Honest Slips)
@@ -563,32 +517,39 @@ export default function LandingPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {BAD_HABITS.slice(0, 2).map((habit) => {
                     const isChecked = demoBad.includes(habit.label);
+                    const HabitIcon = habit.icon;
                     return (
                       <button
                         key={habit.label}
                         type="button"
+                        aria-pressed={isChecked}
                         onClick={() => toggleDemoBad(habit.label)}
-                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition ${
+                        className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
                           isChecked
-                            ? 'border-[var(--color-danger)]/40 bg-[var(--color-danger)]/10 text-[var(--color-text)]'
+                            ? 'border-[var(--color-danger)]/45 bg-[var(--color-danger)]/10 text-[var(--color-text)]'
                             : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)]'
                         }`}
                       >
-                        <span className="flex items-center gap-1.5 truncate">
-                          <span>{habit.emoji}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <HabitIcon
+                            className={`h-3.5 w-3.5 shrink-0 ${
+                              isChecked ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-muted)]'
+                            }`}
+                            aria-hidden="true"
+                          />
                           <span className="truncate">{habit.label}</span>
                         </span>
                         <span
-                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
+                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                             isChecked
                               ? 'border-[var(--color-danger)] bg-[var(--color-danger)] text-white'
                               : 'border-[var(--color-border)] bg-transparent'
                           }`}
                         >
-                          {isChecked && <X className="h-3 w-3 stroke-[3]" />}
+                          {isChecked && <X className="h-3 w-3 stroke-[3]" aria-hidden="true" />}
                         </span>
                       </button>
                     );
@@ -597,55 +558,59 @@ export default function LandingPage() {
               </div>
 
               {/* Mood Journal Mini Selector */}
-              <div className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
                 <span className="text-xs font-semibold text-[var(--color-text)]">
-                  Today's Mood
+                  Today&apos;s Mood
                 </span>
-                <div className="flex items-center gap-1.5">
-                  {MOOD_OPTIONS.map((m) => (
-                    <button
-                      key={m.value}
-                      type="button"
-                      onClick={() => setDemoMood(m.value)}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-sm transition ${
-                        demoMood === m.value
-                          ? 'bg-[var(--color-brand-600)]/20 ring-1 ring-[var(--color-brand-500)] scale-110'
-                          : 'opacity-65 hover:opacity-100 hover:bg-[var(--color-surface)]'
-                      }`}
-                      title={m.label}
-                    >
-                      {m.emoji}
-                    </button>
-                  ))}
+                <div className="flex items-center gap-1" role="group" aria-label="Mood selector">
+                  {MOOD_OPTIONS.map((m) => {
+                    const MoodIcon = m.icon;
+                    const active = demoMood === m.value;
+                    return (
+                      <button
+                        key={m.value}
+                        type="button"
+                        onClick={() => setDemoMood(m.value)}
+                        aria-label={m.label}
+                        aria-pressed={active}
+                        title={m.label}
+                        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                          active
+                            ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]'
+                            : 'border-transparent text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text)]'
+                        }`}
+                      >
+                        <MoodIcon className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Live Card Footer with Reset helper */}
-              <div className="mt-3.5 flex items-center justify-between pt-1 text-[11px] text-[var(--color-text-muted)]">
+              <div className="mt-3.5 flex items-center justify-between pt-1 text-xs text-[var(--color-text-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Flame className="h-3.5 w-3.5 text-[var(--color-warning)]" />
+                  <Flame className="h-3.5 w-3.5 text-[var(--color-warning)]" aria-hidden="true" />
                   <strong>14-day streak</strong> on Daily Prayer
                 </span>
-                <button
-                  type="button"
+                <Button
+                  label="Reset"
+                  variant="ghost"
+                  size="sm"
+                  icon={<RotateCcw className="h-3 w-3" aria-hidden="true" />}
                   onClick={resetDemo}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[var(--color-text-muted)] hover:text-[var(--color-brand-400)]"
-                  title="Reset demo check-in"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  Reset
-                </button>
+                />
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </section>
 
       {/* ── DESIGN THESIS / CALM QUOTE CALLOUT ─────────────────── */}
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)]/25 px-4 py-12 sm:px-6">
+      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)]/30 px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-4xl text-center">
           <p className="font-display text-lg font-medium text-[var(--color-text)] sm:text-xl">
-            "Consistency is not about flawless perfection. It is about honest awareness every evening."
+            &ldquo;Consistency is not about flawless perfection. It is about honest awareness every evening.&rdquo;
           </p>
           <p className="mt-2 text-xs text-[var(--color-text-muted)] sm:text-sm">
             LifeTracker pairs positive routines with negative habit replacement, producing genuine accountability without guilt.
@@ -660,9 +625,9 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 text-center">
-            <span className="mb-3 inline-flex rounded-full border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-brand-400)]">
-              Designed for Honest Consistency
-            </span>
+            <div className="mb-3 flex justify-center">
+              <Badge variant="teal" label="Designed for Honest Consistency" />
+            </div>
             <h2 className="font-display text-2xl font-semibold text-[var(--color-text)] sm:text-3xl">
               Everything built for real personal transformation
             </h2>
@@ -673,11 +638,11 @@ export default function LandingPage() {
 
           {/* Asymmetrical Bento Grid */}
           <div className="grid gap-5 md:grid-cols-3">
-            {/* Spotlight Feature 1: The Dual Habit Balance Engine */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition duration-200 hover:border-[var(--color-brand-500)]/40 md:col-span-2">
+            {/* Spotlight Feature 1 */}
+            <Card padding={6} className="flex flex-col justify-between md:col-span-2">
               <div>
-                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-                  <Calculator className="h-5 w-5" />
+                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+                  <Calculator className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="font-display text-lg font-semibold text-[var(--color-text)] sm:text-xl">
                   The Dual Habit Balance Engine
@@ -688,29 +653,28 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              {/* Visual Breakdown Strip */}
-              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-xs">
+              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-xs">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-[var(--color-success)]" />
                   <span className="font-medium text-[var(--color-text)]">Completed Good Habits</span>
-                  <span className="rounded-md bg-[var(--color-success)]/10 px-2 py-0.5 font-semibold text-[var(--color-success)]">+100% max</span>
+                  <Badge variant="success" label="+100% max" />
                 </div>
                 <div className="text-[var(--color-text-muted)]">—</div>
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-[var(--color-danger)]" />
                   <span className="font-medium text-[var(--color-text)]">Bad Habit Penalty</span>
-                  <span className="rounded-md bg-[var(--color-danger)]/10 px-2 py-0.5 font-semibold text-[var(--color-danger)]">-50% weight</span>
+                  <Badge variant="error" label="-50% weight" />
                 </div>
                 <div className="text-[var(--color-text-muted)]">=</div>
                 <span className="font-bold text-[var(--color-brand-400)]">Authentic Net Grade</span>
               </div>
-            </div>
+            </Card>
 
-            {/* Spotlight Feature 2: Habit Replacement Architecture */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition duration-200 hover:border-[var(--color-brand-500)]/40">
+            {/* Spotlight Feature 2 */}
+            <Card padding={6} className="flex flex-col justify-between">
               <div>
-                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-                  <RefreshCw className="h-5 w-5" />
+                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+                  <RefreshCw className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="font-display text-lg font-semibold text-[var(--color-text)]">
                   Habit Replacement
@@ -720,35 +684,41 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="mt-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-xs">
+              <div className="mt-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-xs">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
                   Active Replacement Pair
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-1 text-[var(--color-text)]">
-                  <span className="truncate">📱 Screen Time</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-brand-400)]" />
-                  <span className="truncate font-semibold text-[var(--color-brand-400)]">📖 Reading</span>
+                <div className="mt-2 flex items-center justify-between gap-2 text-[var(--color-text)]">
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Smartphone className="h-3.5 w-3.5 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
+                    <span className="truncate">Screen Time</span>
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-brand-400)]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 truncate font-semibold text-[var(--color-brand-400)]">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">Reading</span>
+                  </span>
                 </div>
               </div>
-            </div>
+            </Card>
 
-            {/* Feature 3: Mood & Emotional Well-being */}
-            <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition duration-200 hover:border-[var(--color-brand-500)]/40">
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-                <Smile className="h-5 w-5" />
+            {/* Feature 3 */}
+            <Card padding={6}>
+              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+                <Smile className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-display text-base font-semibold text-[var(--color-text)]">
-                Mood & Reflection Journal
+                Mood &amp; Reflection Journal
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                 Track how daily habits correlate with your peace of mind. Add optional notes to capture thoughts, gratitude, or daily obstacles.
               </p>
-            </div>
+            </Card>
 
-            {/* Feature 4: Momentum & Streak Psychology */}
-            <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition duration-200 hover:border-[var(--color-brand-500)]/40">
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-                <Flame className="h-5 w-5" />
+            {/* Feature 4 */}
+            <Card padding={6}>
+              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+                <Flame className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-display text-base font-semibold text-[var(--color-text)]">
                 Streak Motivation Without Anxiety
@@ -756,20 +726,20 @@ export default function LandingPage() {
               <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                 Watch streaks grow for each individual habit. Receive timely gentle reminders so you maintain momentum without burnout.
               </p>
-            </div>
+            </Card>
 
-            {/* Feature 5: Trends & Privacy */}
-            <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition duration-200 hover:border-[var(--color-brand-500)]/40">
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-                <BarChart3 className="h-5 w-5" />
+            {/* Feature 5 */}
+            <Card padding={6}>
+              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+                <BarChart3 className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-display text-base font-semibold text-[var(--color-text)]">
-                7 & 30-Day Trends & Export
+                7 &amp; 30-Day Trends &amp; Export
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                Clean visual charts illustrate your trajectory over weeks. Export your entire history to JSON or CSV anytime for complete data ownership.
+                Clean visual charts illustrate your trajectory over weeks. Export your entire history to JSON, CSV, or PDF anytime for complete data ownership.
               </p>
-            </div>
+            </Card>
           </div>
         </div>
       </section>
@@ -781,9 +751,9 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 text-center">
-            <span className="mb-3 inline-flex rounded-full border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-brand-400)]">
-              Curated Daily Catalog
-            </span>
+            <div className="mb-3 flex justify-center">
+              <Badge variant="teal" label="Curated Daily Catalog" />
+            </div>
             <h2 className="font-display text-2xl font-semibold text-[var(--color-text)] sm:text-3xl">
               What you track and improve every day
             </h2>
@@ -794,7 +764,7 @@ export default function LandingPage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Good Habits Card */}
-            <div className="rounded-3xl border border-[var(--color-success)]/25 bg-[var(--color-surface)] p-6 shadow-sm sm:p-7">
+            <Card padding={6}>
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-semibold text-[var(--color-success)]">
@@ -804,70 +774,71 @@ export default function LandingPage() {
                     Contributes positive points to your daily score
                   </p>
                 </div>
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--color-success)]/10 text-[var(--color-success)]">
-                  <CheckCircle2 className="h-5 w-5" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-success)]/12 text-[var(--color-success)]">
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {GOOD_HABITS.map((h) => (
-                  <div
-                    key={h.label}
-                    className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-3 text-sm text-[var(--color-text)] transition hover:border-[var(--color-success)]/30 hover:bg-[var(--color-success)]/5"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-lg">{h.emoji}</span>
-                      <span className="font-medium text-xs sm:text-sm">{h.label}</span>
+                {GOOD_HABITS.map((h) => {
+                  const HabitIcon = h.icon;
+                  return (
+                    <div
+                      key={h.label}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)]"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <HabitIcon className="h-4 w-4 shrink-0 text-[var(--color-success)]" aria-hidden="true" />
+                        <span className="truncate text-xs font-medium sm:text-sm">{h.label}</span>
+                      </div>
+                      <Badge variant="neutral" label={h.category} />
                     </div>
-                    <span className="rounded-md bg-[var(--color-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-text-muted)]">
-                      {h.category}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
-            </div>
+            </Card>
 
             {/* Bad Habits Card */}
-            <div className="rounded-3xl border border-[var(--color-danger)]/25 bg-[var(--color-surface)] p-6 shadow-sm sm:p-7">
+            <Card padding={6}>
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-semibold text-[var(--color-danger)]">
-                    Habits to Acknowledge & Overcome
+                    Habits to Acknowledge &amp; Overcome
                   </h3>
                   <p className="mt-1 text-xs text-[var(--color-text-muted)]">
                     Brings awareness to patterns you want to reduce
                   </p>
                 </div>
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--color-danger)]/10 text-[var(--color-danger)]">
-                  <Flame className="h-5 w-5" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-danger)]/12 text-[var(--color-danger)]">
+                  <Flame className="h-5 w-5" aria-hidden="true" />
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {BAD_HABITS.map((h) => (
-                  <div
-                    key={h.label}
-                    className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-3 text-sm text-[var(--color-text)] transition hover:border-[var(--color-danger)]/30 hover:bg-[var(--color-danger)]/5"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-lg">{h.emoji}</span>
-                      <span className="font-medium text-xs sm:text-sm">{h.label}</span>
+                {BAD_HABITS.map((h) => {
+                  const HabitIcon = h.icon;
+                  return (
+                    <div
+                      key={h.label}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)]"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <HabitIcon className="h-4 w-4 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
+                        <span className="truncate text-xs font-medium sm:text-sm">{h.label}</span>
+                      </div>
+                      <Badge variant="neutral" label={h.impact} />
                     </div>
-                    <span className="rounded-md bg-[var(--color-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-text-muted)]">
-                      {h.impact}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
-              {/* Custom Habits Note */}
-              <div className="mt-6 flex items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-xs text-[var(--color-text-secondary)]">
-                <Sparkles className="h-5 w-5 shrink-0 text-[var(--color-brand-400)]" />
+              <div className="mt-5 flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-xs text-[var(--color-text-secondary)]">
+                <Sparkles className="h-5 w-5 shrink-0 text-[var(--color-brand-400)]" aria-hidden="true" />
                 <span>
                   <strong>Need custom tracking?</strong> You can add unlimited custom good and bad habits (e.g. gym splits, language lessons, fasting) in your settings.
                 </span>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </section>
@@ -879,9 +850,9 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-6xl">
           <div className="mb-14 text-center">
-            <span className="mb-3 inline-flex rounded-full border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-brand-400)]">
-              A 60-Second Daily Rhythm
-            </span>
+            <div className="mb-3 flex justify-center">
+              <Badge variant="teal" label="A 60-Second Daily Rhythm" />
+            </div>
             <h2 className="font-display text-2xl font-semibold text-[var(--color-text)] sm:text-3xl">
               How LifeTracker works
             </h2>
@@ -892,19 +863,17 @@ export default function LandingPage() {
 
           <div className="grid gap-6 md:grid-cols-3">
             {STEPS.map((s) => (
-              <div
-                key={s.num}
-                className="group relative flex flex-col justify-between rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition duration-200 hover:border-[var(--color-brand-500)]/40 sm:p-7"
-              >
+              <Card key={s.num} padding={6} className="flex flex-col justify-between">
                 <div>
                   <div className="mb-5 flex items-center justify-between">
                     <span className="font-display text-2xl font-bold text-[var(--color-brand-400)]">
                       {s.num}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-text-muted)]">
-                      <Clock className="h-3 w-3" />
-                      {s.time}
-                    </span>
+                    <Badge
+                      variant="neutral"
+                      icon={<Clock className="h-3 w-3" aria-hidden="true" />}
+                      label={s.time}
+                    />
                   </div>
 
                   <h3 className="font-display text-base font-semibold text-[var(--color-text)]">
@@ -916,10 +885,13 @@ export default function LandingPage() {
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-[var(--color-border)] pt-4 text-xs font-semibold text-[var(--color-brand-400)]">
-                  Step {s.num} of 03
+                <div>
+                  <Divider className="my-5" />
+                  <p className="text-xs font-semibold text-[var(--color-brand-400)]">
+                    Step {s.num} of 03
+                  </p>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
@@ -932,9 +904,9 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 text-center">
-            <span className="mb-3 inline-flex rounded-full border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-brand-400)]">
-              Transparent Evaluation
-            </span>
+            <div className="mb-3 flex justify-center">
+              <Badge variant="teal" label="Transparent Evaluation" />
+            </div>
             <h2 className="font-display text-2xl font-semibold text-[var(--color-text)] sm:text-3xl">
               Daily Grade Breakdown (A–F)
             </h2>
@@ -945,52 +917,40 @@ export default function LandingPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {GRADES.map((g) => (
-              <div
-                key={g.grade}
-                className={`flex flex-col justify-between rounded-2xl border p-5 transition duration-200 hover:-translate-y-1 ${
-                  g.tone === 'success'
-                    ? 'border-[var(--color-success)]/30 bg-[var(--color-success)]/10'
-                    : g.tone === 'brand'
-                      ? 'border-[var(--color-brand-500)]/30 bg-[var(--color-brand-600)]/10'
-                      : g.tone === 'warning'
-                        ? 'border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10'
-                        : 'border-[var(--color-danger)]/30 bg-[var(--color-danger)]/10'
-                }`}
-              >
-                <div>
-                  <div className="flex items-baseline justify-between">
-                    <span
-                      className={`font-display text-3xl font-bold ${
-                        g.tone === 'success'
-                          ? 'text-[var(--color-success)]'
-                          : g.tone === 'brand'
-                            ? 'text-[var(--color-brand-400)]'
-                            : g.tone === 'warning'
-                              ? 'text-[var(--color-warning)]'
-                              : 'text-[var(--color-danger)]'
-                      }`}
-                    >
-                      {g.grade}
-                    </span>
-                    <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-                      {g.range} pts
-                    </span>
-                  </div>
-
-                  <h3 className="mt-3 text-xs font-bold uppercase tracking-wider text-[var(--color-text)]">
-                    {g.label}
-                  </h3>
-
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">
-                    {g.desc}
-                  </p>
+              <Card key={g.grade} padding={5}>
+                <div className="flex items-baseline justify-between">
+                  <span
+                    className={`font-display text-3xl font-bold ${
+                      g.tone === 'success'
+                        ? 'text-[var(--color-success)]'
+                        : g.tone === 'brand'
+                          ? 'text-[var(--color-brand-400)]'
+                          : g.tone === 'warning'
+                            ? 'text-[var(--color-warning)]'
+                            : 'text-[var(--color-danger)]'
+                    }`}
+                  >
+                    {g.grade}
+                  </span>
+                  <Badge variant={g.badgeVariant} label={`${g.range} pts`} />
                 </div>
-              </div>
+
+                <h3 className="mt-3 text-xs font-bold uppercase tracking-wider text-[var(--color-text)]">
+                  {g.label}
+                </h3>
+
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                  {g.desc}
+                </p>
+              </Card>
             ))}
           </div>
 
-          <p className="mt-8 text-center text-xs text-[var(--color-text-muted)]">
-            💡 Remember: A grade is simply data, not a moral judgment. Use low-score days to identify triggers and bounce back immediately.
+          <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs text-[var(--color-text-muted)]">
+            <Lightbulb className="h-4 w-4 shrink-0 text-[var(--color-brand-400)]" aria-hidden="true" />
+            <span>
+              Remember: A grade is simply data, not a moral judgment. Use low-score days to identify triggers and bounce back immediately.
+            </span>
           </p>
         </div>
       </section>
@@ -1003,9 +963,9 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-4xl">
           <div className="mb-12 text-center">
-            <span className="mb-3 inline-flex rounded-full border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-brand-400)]">
-              Clear & Honest Answers
-            </span>
+            <div className="mb-3 flex justify-center">
+              <Badge variant="teal" label="Clear & Honest Answers" />
+            </div>
             <h2
               id="faq-heading"
               className="font-display text-2xl font-semibold text-[var(--color-text)] sm:text-3xl"
@@ -1017,61 +977,61 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="space-y-3.5">
-            {LANDING_FAQS.map((item) => (
-              <details
-                key={item.question}
-                className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 transition hover:border-[var(--color-brand-500)]/40"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[var(--color-text)] marker:content-none [&::-webkit-details-marker]:hidden">
-                  <span>{item.question}</span>
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--color-bg)] text-xs text-[var(--color-text-muted)] transition group-open:rotate-45 group-open:bg-[var(--color-brand-600)]/15 group-open:text-[var(--color-brand-400)]">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-3 border-t border-[var(--color-border)] pt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
-          </div>
+          <Card padding={2}>
+            <CollapsibleGroup hasDividers>
+              {LANDING_FAQS.map((item) => (
+                <Collapsible
+                  key={item.question}
+                  value={item.question}
+                  trigger={
+                    <span className="text-sm font-semibold text-[var(--color-text)]">
+                      {item.question}
+                    </span>
+                  }
+                >
+                  <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                    {item.answer}
+                  </p>
+                </Collapsible>
+              ))}
+            </CollapsibleGroup>
+          </Card>
         </div>
       </section>
 
       {/* ── FINAL CALL TO ACTION ──────────────────────────────── */}
       <section className="px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-[var(--color-brand-500)]/30 bg-[var(--color-brand-600)]/10 px-6 py-14 text-center sm:px-12 sm:py-16">
-          <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)] ring-1 ring-[var(--color-brand-500)]/20">
-            <Leaf className="h-6 w-6" />
-          </span>
+        <div className="mx-auto max-w-5xl">
+          <Card variant="teal" padding={8} className="text-center">
+            <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+              <Leaf className="h-6 w-6" aria-hidden="true" />
+            </span>
 
-          <h2 className="font-display text-2xl font-semibold text-[var(--color-text)] sm:text-4xl">
-            Start building peaceful, disciplined days
-          </h2>
+            <h2 className="font-display text-2xl font-semibold text-[var(--color-text)] sm:text-4xl">
+              Start building peaceful, disciplined days
+            </h2>
 
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-base">
-            Join individuals tracking their daily habits, spiritual routines, and personal growth with clarity and purpose.
-          </p>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-base">
+              Join individuals tracking their daily habits, spiritual routines, and personal growth with clarity and purpose.
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => go('/register')}
-              className="group inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-600)] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[var(--color-brand-600)]/20 transition hover:-translate-y-0.5 hover:bg-[var(--color-brand-500)] hover:shadow-xl active:translate-y-0"
-            >
-              Create Free Account
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                label="Create Free Account"
+                variant="primary"
+                size="lg"
+                endContent={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => go('/register')}
+              />
 
-            <button
-              type="button"
-              onClick={() => go('/login')}
-              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-3.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-2)]"
-            >
-              Sign in to Your Account
-            </button>
-          </div>
+              <Button
+                label="Sign in to Your Account"
+                variant="secondary"
+                size="lg"
+                onClick={() => go('/login')}
+              />
+            </div>
+          </Card>
         </div>
       </section>
 
@@ -1081,7 +1041,7 @@ export default function LandingPage() {
           <div>
             <div className="flex items-center justify-center gap-2 sm:justify-start">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-                <Leaf className="h-3.5 w-3.5" />
+                <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span className="font-display text-sm font-semibold text-[var(--color-text)]">
                 LifeTracker
@@ -1093,34 +1053,29 @@ export default function LandingPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-[var(--color-text-secondary)]">
-            <a href="#features" className="hover:text-[var(--color-brand-400)] transition">
-              Features
-            </a>
-            <a href="#habits" className="hover:text-[var(--color-brand-400)] transition">
-              Habits
-            </a>
-            <a href="#how-it-works" className="hover:text-[var(--color-brand-400)] transition">
-              How it works
-            </a>
-            <a href="#grades" className="hover:text-[var(--color-brand-400)] transition">
-              Grades
-            </a>
-            <a href="#faq" className="hover:text-[var(--color-brand-400)] transition">
-              FAQs
-            </a>
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="no-underline transition hover:text-[var(--color-brand-400)]"
+              >
+                {item.label}
+              </a>
+            ))}
           </div>
 
-          <button
-            type="button"
+          <Button
+            label="Back to top"
+            variant="secondary"
+            size="sm"
+            endContent={<ArrowRight className="h-3.5 w-3.5 -rotate-90" aria-hidden="true" />}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-brand-500)]/40 hover:text-[var(--color-brand-400)]"
-          >
-            Back to top
-            <ArrowRight className="h-3.5 w-3.5 -rotate-90" />
-          </button>
+          />
         </div>
 
-        <div className="mx-auto mt-8 max-w-6xl border-t border-[var(--color-border)] pt-6 text-center text-xs text-[var(--color-text-muted)]">
+        <Divider className="mx-auto my-8 max-w-6xl" />
+
+        <div className="mx-auto max-w-6xl text-center text-xs text-[var(--color-text-muted)]">
           &copy; {new Date().getFullYear()} LifeTracker. Built for calm and consistent days.
         </div>
       </footer>
