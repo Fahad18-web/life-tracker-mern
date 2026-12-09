@@ -21,11 +21,20 @@ import {
 import { fetchEntryDate, saveEntry } from '../api/entriesAPI';
 import { fetchCustomHabits } from '../api/customHabitsAPI';
 import { fetchHabitSchedules } from '../api/habitSchedulesAPI';
+import { updatePrefs } from '../api/authAPI';
 import { useNotification } from '../contexts/NotificationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { getDateKey, normalizeTimeZone } from '../utils/dateKey';
 import ReplacementCoach from '../components/log/ReplacementCoach';
 import { getTodayStatus } from '../utils/habitSchedule';
+import {
+  PRAYERS,
+  emptyPrayers,
+  getHijriInfo,
+  prayersFromEntry,
+  shouldSuggestRamadan,
+  togglePrayer
+} from '../utils/prayers';
 
 const INITIAL_GOOD = {
   morning: false,
@@ -145,6 +154,7 @@ function HabitChip({ active, bad = false, hint = '', onClick, children }) {
 export default function Log() {
   const { markLogged } = useNotification();
   const { user } = useAuth();
+  const { updateUser } = useAuth();
   const navigate = useNavigate();
 
   const [good, setGood] = useState({ ...INITIAL_GOOD });
@@ -159,6 +169,15 @@ export default function Log() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [existingId, setExistingId] = useState(null);
+  // Prayers and the fast are optional. They are sent only when the user has
+  // ticked something (or the day already had them), so an untouched section is
+  // never saved as "missed".
+  const [prayers, setPrayers] = useState(emptyPrayers());
+  const [prayersTracked, setPrayersTracked] = useState(false);
+  const [fasted, setFasted] = useState(false);
+  const [fastTracked, setFastTracked] = useState(false);
+  const [ramadanSaving, setRamadanSaving] = useState(false);
+  const ramadanMode = user?.preferences?.ramadanMode === true;
 
   // Resolve today's date using the authenticated user's timezone.
   const currentDate = new Date();
@@ -205,6 +224,12 @@ export default function Log() {
         setNotes(e.notes || '');
         setExistingId(e._id);
 
+        const savedPrayers = prayersFromEntry(e);
+        setPrayers(savedPrayers.prayers);
+        setPrayersTracked(savedPrayers.tracked);
+        setFasted(e.ramadan?.fasted === true);
+        setFastTracked(typeof e.ramadan?.fasted === 'boolean');
+
         const savedMap = Object.fromEntries(
           (e.customHabits || []).map((h) => [
             h.habitId?.toString(),
@@ -236,6 +261,32 @@ export default function Log() {
   const toggleGood = (key) => setGood((p) => ({ ...p, [key]: !p[key] }));
   const toggleBad = (key) => setBad((p) => ({ ...p, [key]: !p[key] }));
 
+  const togglePrayerKey = (key) => {
+    const next = togglePrayer(prayers, good, key);
+    setPrayers(next.prayers);
+    setGood(next.good);
+    setPrayersTracked(true);
+  };
+
+  const toggleFast = () => {
+    setFasted((v) => !v);
+    setFastTracked(true);
+  };
+
+  const hijri = getHijriInfo(currentDate, timeZone);
+
+  const changeRamadanMode = async (next) => {
+    setRamadanSaving(true);
+    try {
+      await updatePrefs({ ramadanMode: next });
+      if (user) updateUser({ ...user, preferences: { ...user.preferences, ramadanMode: next } });
+    } catch {
+      toast.error('Could not change Ramadan mode.');
+    } finally {
+      setRamadanSaving(false);
+    }
+  };
+
   const toggleCustom = (id) =>
     setCustomStates((p) => ({ ...p, [id]: !p[id] }));
 
@@ -259,7 +310,9 @@ export default function Log() {
         bad,
         mood,
         notes,
-        customHabits: customHabitsPayload
+        customHabits: customHabitsPayload,
+        ...(prayersTracked && { prayers }),
+        ...(ramadanMode && fastTracked && { ramadan: { fasted } })
       });
 
       toast.success(existingId ? 'Entry updated' : 'Entry saved');
@@ -326,6 +379,63 @@ export default function Log() {
         bad={bad}
         customStates={customStates}
       />
+
+      {/* Five prayers (optional) */}
+      <section className="lt-card" aria-labelledby="prayers-title">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h2 id="prayers-title" className="lt-title">
+              Five prayers{' '}
+              <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
+            </h2>
+            <p className="lt-help">
+              Tick what you prayed. Daily prayer follows these once you tick one.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={ramadanMode}
+            disabled={ramadanSaving}
+            onClick={() => changeRamadanMode(!ramadanMode)}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition disabled:opacity-60 ${
+              ramadanMode
+                ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15 text-[var(--color-text)]'
+                : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
+            }`}
+          >
+            Ramadan mode: {ramadanMode ? 'On' : 'Off'}
+          </button>
+        </div>
+
+        {shouldSuggestRamadan(hijri, ramadanMode) && (
+          <p className="mb-3 rounded-xl bg-[var(--color-bg)]/50 p-3 text-xs text-[var(--color-text-secondary)]">
+            It looks like Ramadan (day {hijri.day}, approximate). Turn on Ramadan mode to log your fast.
+          </p>
+        )}
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {PRAYERS.map(({ key, label }) => (
+            <HabitChip key={key} active={prayers[key]} onClick={() => togglePrayerKey(key)}>
+              <span className="font-medium">{label}</span>
+            </HabitChip>
+          ))}
+        </div>
+
+        {ramadanMode && (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <HabitChip
+              active={fasted}
+              hint={hijri?.isRamadan ? `Ramadan day ${hijri.day} (approximate)` : ''}
+              onClick={toggleFast}
+            >
+              <Moon className="h-4 w-4 shrink-0 opacity-80" />
+              <span className="font-medium">Fasted today</span>
+            </HabitChip>
+          </div>
+        )}
+      </section>
 
       {/* Good Habits */}
       <section className="lt-card">
