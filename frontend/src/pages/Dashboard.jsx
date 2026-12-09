@@ -32,6 +32,7 @@ import PersonalFocusCard from '../components/PersonalFocusCard';
 import WeekdayPatternCard from '../components/WeekdayPatternCard';
 import MoodHabitCard from '../components/MoodHabitCard';
 import CustomHabitInsightsCard from '../components/CustomHabitInsightsCard';
+import PrayerSummaryCard from '../components/PrayerSummaryCard';
 import StreakAtRiskCard from '../components/StreakAtRiskCard';
 import { buildStreakAtRisk } from '../utils/streakAtRisk';
 import ReplacementFocusCard from '../components/ReplacementFocusCard';
@@ -201,6 +202,7 @@ export default function Dashboard() {
   const [weekdayPattern, setWeekdayPattern] = useState(null);
   const [moodHabitPattern, setMoodHabitPattern] = useState(null);
   const [customHabitInsights, setCustomHabitInsights] = useState(null);
+  const [prayerSummary, setPrayerSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -231,6 +233,7 @@ export default function Dashboard() {
         setWeekdayPattern(insights.weekdayPattern || null);
         setMoodHabitPattern(insights.moodHabitPattern || null);
         setCustomHabitInsights(insights.customHabitInsights || null);
+        setPrayerSummary(insights.prayerSummary || null);
       } catch (err) {
         console.error('[dashboard] aggregate failed', err);
         setLoadError(true);
@@ -687,6 +690,8 @@ export default function Dashboard() {
           <MoodHabitCard pattern={moodHabitPattern} />
 
           <CustomHabitInsightsCard data={customHabitInsights} />
+
+          <PrayerSummaryCard summary={prayerSummary} />
 
           {insight && (
             <Card variant="teal" padding={5}>
