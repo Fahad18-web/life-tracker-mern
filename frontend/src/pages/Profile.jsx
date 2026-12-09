@@ -287,35 +287,39 @@ export default function Profile() {
 
       {/* Profile Overview */}
       <Card padding={6}>
-        <div className="flex flex-wrap items-start gap-4">
-          <div className="rounded-full border-2 border-[var(--color-brand-500)]/30 p-0.5">
-            <Avatar
-              avatar={profile?.avatar}
-              name={profile?.name}
-              size={64}
-            />
-          </div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            <div className="shrink-0 rounded-full border-2 border-[var(--color-brand-500)]/30 p-0.5">
+              <Avatar
+                avatar={profile?.avatar}
+                name={profile?.name}
+                size={64}
+              />
+            </div>
 
-          <div className="min-w-0 flex-1">
-            <p className="text-lg font-semibold text-[var(--color-text)]">
-              {profile?.name}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-lg font-semibold text-[var(--color-text)]">
+                {profile?.name}
+              </p>
 
-            <p className="break-all text-sm text-[var(--color-text-secondary)]">
-              {profile?.email}
-            </p>
+              <p className="break-words text-sm text-[var(--color-text-secondary)] [overflow-wrap:anywhere]">
+                {profile?.email}
+              </p>
 
-            <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Member since {joinedDate}</span>
+              <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+                <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Member since {joinedDate}</span>
+              </div>
             </div>
           </div>
 
-          <Badge
-            variant="success"
-            icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
-            label="LifeTracker Member"
-          />
+          <div className="max-w-full self-start sm:shrink-0">
+            <Badge
+              variant="success"
+              icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
+              label="LifeTracker Member"
+            />
+          </div>
         </div>
 
         <Divider className="my-5" />
