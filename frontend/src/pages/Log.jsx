@@ -18,6 +18,9 @@ import {
   NotebookPen,
   Check
 } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { Divider } from '@astryxdesign/core/Divider';
 import { fetchEntryDate, saveEntry } from '../api/entriesAPI';
 import { fetchCustomHabits } from '../api/customHabitsAPI';
 import { fetchHabitSchedules } from '../api/habitSchedulesAPI';
@@ -333,7 +336,7 @@ export default function Log() {
   const customBad = customHabits.filter((h) => h.type === 'bad');
 
   return (
-    <div className="space-y-[var(--space-section)] pb-8">
+    <div className="min-w-0 space-y-[var(--space-section)] pb-8">
 
       {/* Header + Live Score */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -353,12 +356,12 @@ export default function Log() {
             {formattedDate}
           </p>
 
-          <p className="lt-help mt-1 max-w-md">
+          <p className="mt-1 max-w-md text-sm text-[var(--color-text-muted)]">
             Check what you did. Be honest — the score is a mirror, not a prize.
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--color-brand-500)]/25 bg-[var(--color-surface)] px-4 py-3 shadow-sm sm:min-w-[170px] sm:flex-col sm:items-end">
+        <Card padding={4} className="flex shrink-0 items-center justify-between gap-4 sm:min-w-[170px] sm:flex-col sm:items-end">
           <div>
             <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
               Live score
@@ -371,7 +374,7 @@ export default function Log() {
           <p className={`font-display text-3xl font-semibold ${scoreColor(score)}`}>
             {score}
           </p>
-        </div>
+        </Card>
       </div>
 
       <ReplacementCoach
@@ -381,14 +384,14 @@ export default function Log() {
       />
 
       {/* Five prayers (optional) */}
-      <section className="lt-card" aria-labelledby="prayers-title">
+      <Card padding={5} aria-labelledby="prayers-title">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <h2 id="prayers-title" className="lt-title">
+            <h2 id="prayers-title" className="text-base font-semibold text-[var(--color-text)]">
               Five prayers{' '}
               <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
             </h2>
-            <p className="lt-help">
+            <p className="text-sm text-[var(--color-text-muted)]">
               Tick what you prayed. Daily prayer follows these once you tick one.
             </p>
           </div>
@@ -409,10 +412,16 @@ export default function Log() {
           </button>
         </div>
 
+        <Divider className="mb-4" />
+
         {shouldSuggestRamadan(hijri, ramadanMode) && (
-          <p className="mb-3 rounded-xl bg-[var(--color-bg)]/50 p-3 text-xs text-[var(--color-text-secondary)]">
+          <Card
+            variant="muted"
+            padding={3}
+            className="mb-3 text-xs text-[var(--color-text-secondary)]"
+          >
             It looks like Ramadan (day {hijri.day}, approximate). Turn on Ramadan mode to log your fast.
-          </p>
+          </Card>
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -435,14 +444,15 @@ export default function Log() {
             </HabitChip>
           </div>
         )}
-      </section>
+      </Card>
 
       {/* Good Habits */}
-      <section className="lt-card">
+      <Card padding={5}>
         <div className="mb-4 space-y-1">
-          <h2 className="lt-title">Good habits</h2>
-          <p className="lt-help">What you did today</p>
+          <h2 className="text-base font-semibold text-[var(--color-text)]">Good habits</h2>
+          <p className="text-sm text-[var(--color-text-muted)]">What you did today</p>
         </div>
+        <Divider className="mb-4" />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Object.keys(INITIAL_GOOD).map((key) => {
@@ -485,16 +495,17 @@ export default function Log() {
             </div>
           </>
         )}
-      </section>
+      </Card>
 
       {/* Hard Moments */}
-      <section className="lt-card">
+      <Card padding={5}>
         <div className="mb-4 space-y-1">
-          <h2 className="lt-title">Hard moments</h2>
-          <p className="lt-help">
+          <h2 className="text-base font-semibold text-[var(--color-text)]">Hard moments</h2>
+          <p className="text-sm text-[var(--color-text-muted)]">
             What you slipped on — no shame, just data
           </p>
         </div>
+        <Divider className="mb-4" />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Object.keys(INITIAL_BAD).map((key) => {
@@ -537,14 +548,15 @@ export default function Log() {
             </div>
           </>
         )}
-      </section>
+      </Card>
 
       {/* Mood */}
-      <section className="lt-card">
+      <Card padding={5}>
         <div className="mb-4 space-y-1">
-          <h2 className="lt-title">Mood</h2>
-          <p className="lt-help">How the day felt overall</p>
+          <h2 className="text-base font-semibold text-[var(--color-text)]">Mood</h2>
+          <p className="text-sm text-[var(--color-text-muted)]">How the day felt overall</p>
         </div>
+        <Divider className="mb-4" />
 
         <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -564,20 +576,21 @@ export default function Log() {
             </button>
           ))}
         </div>
-      </section>
+      </Card>
 
       {/* Notes */}
-      <section className="lt-card">
+      <Card padding={5}>
         <div className="mb-4 space-y-1">
-          <h2 className="lt-title">
+          <h2 className="text-base font-semibold text-[var(--color-text)]">
             Notes{' '}
             <span className="font-normal text-[var(--color-text-muted)]">
               (optional)
             </span>
           </h2>
 
-          <p className="lt-help">One line is enough</p>
+          <p className="text-sm text-[var(--color-text-muted)]">One line is enough</p>
         </div>
+        <Divider className="mb-4" />
 
         <textarea
           value={notes}
@@ -591,17 +604,18 @@ export default function Log() {
         <p className="mt-2 text-right text-xs text-[var(--color-text-muted)]">
           {notes.length}/1000
         </p>
-      </section>
+      </Card>
 
       {/* Save */}
-      <button
-        type="button"
+      <Button
+        label={saving ? 'Saving…' : existingId ? 'Update entry' : 'Save entry'}
+        variant="primary"
+        size="lg"
+        width="100%"
+        isLoading={saving}
+        isDisabled={saving}
         onClick={handleSave}
-        disabled={saving}
-        className="w-full rounded-[var(--radius-control)] bg-[var(--color-brand-600)] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-500)] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {saving ? 'Saving…' : existingId ? 'Update entry' : 'Save entry'}
-      </button>
+      />
     </div>
   );
 }

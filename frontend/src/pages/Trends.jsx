@@ -17,9 +17,14 @@ import {
   Smile,
   Target,
   CalendarDays,
-  Award,
-  Sparkles
+  Award
 } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { getReport } from '../api/analyticsAPI';
 
 ChartJS.register(
@@ -39,11 +44,11 @@ const RANGES = [
 ];
 
 const GRADES = [
-  { id: 'A', label: 'Excellent', color: '#22c55e' },
-  { id: 'B', label: 'Good', color: '#84cc16' },
-  { id: 'C', label: 'Average', color: '#f59e0b' },
-  { id: 'D', label: 'Below avg.', color: '#f97316' },
-  { id: 'F', label: 'Needs work', color: '#ef4444' }
+  { id: 'A', label: 'Excellent', variant: 'success' },
+  { id: 'B', label: 'Good', variant: 'green' },
+  { id: 'C', label: 'Average', variant: 'warning' },
+  { id: 'D', label: 'Below avg.', variant: 'orange' },
+  { id: 'F', label: 'Needs work', variant: 'error' }
 ];
 
 function brandColor() {
@@ -54,9 +59,9 @@ function brandColor() {
   );
 }
 
-function SummaryCard({ icon: Icon, label, value, hint, accent }) {
+function SummaryCard({ icon: Icon, label, value, hint }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand-500)]/40 hover:shadow-lg hover:shadow-black/[0.04] sm:p-5">
+    <Card padding={4}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
@@ -73,27 +78,19 @@ function SummaryCard({ icon: Icon, label, value, hint, accent }) {
         </div>
 
         <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-          style={{
-            color: accent,
-            backgroundColor: `${accent}15`
-          }}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]"
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       </div>
-      <div
-        className="absolute -bottom-8 -right-8 h-20 w-20 rounded-full opacity-[0.04] blur-xl transition-opacity group-hover:opacity-10"
-        style={{ backgroundColor: accent }}
-      />
-    </div>
+    </Card>
   );
 }
 
 function ChartCard({ title, subtitle, children }) {
   return (
-    <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-all duration-200 hover:border-[var(--color-border-hover)] sm:p-5">
-      <div className="mb-5 flex items-start justify-between gap-3">
+    <Card padding={5}>
+      <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-[var(--color-text)]">
             {title}
@@ -103,11 +100,12 @@ function ChartCard({ title, subtitle, children }) {
           </p>
         </div>
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/10 text-[var(--color-brand-400)]">
-          <Activity className="h-4 w-4" />
+          <Activity className="h-4 w-4" aria-hidden="true" />
         </div>
       </div>
+      <Divider className="mb-4" />
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -236,42 +234,38 @@ export default function Trends() {
       label: 'Avg Score',
       value: summary.avgScore ?? '—',
       hint: 'Overall performance',
-      icon: Target,
-      accent: 'var(--color-brand-400)'
+      icon: Target
     },
     {
       label: 'Avg Mood',
       value: summary.avgMood ?? '—',
       hint: 'Daily mood average',
-      icon: Smile,
-      accent: '#eab308'
+      icon: Smile
     },
     {
       label: 'Consistency',
       value: `${summary.consistencyPct ?? 0}%`,
       hint: 'Logging consistency',
-      icon: Activity,
-      accent: '#22c55e'
+      icon: Activity
     },
     {
       label: 'Entries',
       value: summary.totalEntries ?? 0,
       hint: 'Total logged days',
-      icon: CalendarDays,
-      accent: '#8b5cf6'
+      icon: CalendarDays
     }
   ];
 
   const hasData = series.length > 0;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
 
       {/* Page heading */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-1 inline-flex items-center gap-2 text-[var(--color-brand-400)]">
-            <TrendingUp className="h-4 w-4" />
+            <TrendingUp className="h-4 w-4" aria-hidden="true" />
             <span className="text-xs font-semibold uppercase tracking-wider">
               Performance
             </span>
@@ -292,19 +286,14 @@ export default function Trends() {
             const active = range === r.id;
 
             return (
-              <button
+              <Button
                 key={r.id}
-                type="button"
+                label={r.label}
+                variant={active ? 'primary' : 'secondary'}
+                size="sm"
                 onClick={() => setRange(r.id)}
                 aria-pressed={active}
-                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                  active
-                    ? 'bg-[var(--color-brand-600)] text-white shadow-sm'
-                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]'
-                }`}
-              >
-                {r.label}
-              </button>
+              />
             );
           })}
         </div>
@@ -312,20 +301,22 @@ export default function Trends() {
 
       {/* Loading */}
       {loading && (
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-14 text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-[var(--color-brand-500)]/20 border-t-[var(--color-brand-500)]" />
+        <Card padding={8} className="flex flex-col items-center gap-3 text-center">
+          <Spinner size="md" label="Preparing performance report" />
           <p className="text-sm text-[var(--color-text-muted)]">
             Preparing your performance report…
           </p>
-        </div>
+        </Card>
       )}
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/10 px-4 py-4 text-sm text-[var(--color-danger)]">
-          <Activity className="h-5 w-5 shrink-0" />
-          {error}
-        </div>
+        <Banner
+          status="error"
+          role="alert"
+          title={error}
+          description="Try again in a moment. Your existing entries are unchanged."
+        />
       )}
 
       {/* Report */}
@@ -334,14 +325,15 @@ export default function Trends() {
           {hasData ? (
             <>
               {/* Summary */}
-              <section>
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-[var(--color-text)]">
+              <section aria-labelledby="trends-summary-title">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="trends-summary-title" className="text-sm font-semibold text-[var(--color-text)]">
                     At a glance
                   </h2>
-                  <span className="text-xs text-[var(--color-text-muted)]">
-                    {range.charAt(0).toUpperCase() + range.slice(1)} overview
-                  </span>
+                  <Badge
+                    variant="neutral"
+                    label={`${range.charAt(0).toUpperCase() + range.slice(1)} overview`}
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -387,10 +379,10 @@ export default function Trends() {
               <section className="grid gap-4 lg:grid-cols-2">
 
                 {/* Grade distribution */}
-                <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+                <Card padding={5}>
                   <div className="mb-5 flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/10 text-[var(--color-brand-400)]">
-                      <Award className="h-5 w-5" />
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]">
+                      <Award className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div>
                       <h2 className="text-sm font-semibold text-[var(--color-text)]">
@@ -402,21 +394,15 @@ export default function Trends() {
                     </div>
                   </div>
 
+                  <Divider className="mb-4" />
+
                   <div className="space-y-3">
                     {GRADES.map((grade) => {
                       const count = summary.gradeCounts?.[grade.id] || 0;
 
                       return (
                         <div key={grade.id} className="flex items-center gap-3">
-                          <span
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
-                            style={{
-                              color: grade.color,
-                              backgroundColor: `${grade.color}18`
-                            }}
-                          >
-                            {grade.id}
-                          </span>
+                          <Badge variant={grade.variant} label={grade.id} />
 
                           <span className="min-w-0 flex-1 text-xs text-[var(--color-text-secondary)]">
                             {grade.label}
@@ -429,54 +415,50 @@ export default function Trends() {
                       );
                     })}
                   </div>
-                </div>
+                </Card>
 
                 {/* Best day */}
-                <div className="relative overflow-hidden rounded-2xl border border-[var(--color-brand-500)]/20 bg-[var(--color-surface)] p-5">
-                  <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[var(--color-brand-500)]/10 blur-3xl" />
-
-                  <div className="relative">
-                    <div className="mb-5 flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/10 text-[var(--color-brand-400)]">
-                        <Sparkles className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h2 className="text-sm font-semibold text-[var(--color-text)]">
-                          Best day in range
-                        </h2>
-                        <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-                          Your strongest performance
-                        </p>
-                      </div>
+                <Card padding={5}>
+                  <div className="mb-4 flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]">
+                      <Award className="h-5 w-5" aria-hidden="true" />
                     </div>
-
-                    <p className="font-display text-2xl font-semibold text-[var(--color-brand-400)]">
-                      {summary.bestDay || '—'}
-                    </p>
-
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[var(--color-brand-500)]/20 bg-[var(--color-brand-500)]/10 px-3 py-2">
-                      <Award className="h-4 w-4 text-[var(--color-brand-400)]" />
-                      <span className="text-xs text-[var(--color-text-secondary)]">
-                        Score:
-                      </span>
-                      <span className="text-sm font-semibold text-[var(--color-text)]">
-                        {summary.bestScore ?? '—'}
-                      </span>
-                    </div>
-
-                    {range === 'year' && (
-                      <p className="mt-4 text-xs text-[var(--color-text-muted)]">
-                        Year view shows monthly averages for performance.
+                    <div>
+                      <h2 className="text-sm font-semibold text-[var(--color-text)]">
+                        Best day in range
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+                        Your strongest performance
                       </p>
-                    )}
+                    </div>
                   </div>
-                </div>
+
+                  <Divider className="mb-4" />
+
+                  <p className="font-display text-2xl font-semibold text-[var(--color-text)]">
+                    {summary.bestDay || '—'}
+                  </p>
+
+                  <div className="mt-4">
+                    <Badge
+                      variant="neutral"
+                      icon={<Award className="h-4 w-4" aria-hidden="true" />}
+                      label={`Score: ${summary.bestScore ?? '—'}`}
+                    />
+                  </div>
+
+                  {range === 'year' && (
+                    <p className="mt-4 text-xs text-[var(--color-text-muted)]">
+                      Year view shows monthly averages for performance.
+                    </p>
+                  )}
+                </Card>
               </section>
             </>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-14 text-center">
+            <Card padding={8} className="text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-500)]/10 text-[var(--color-brand-400)]">
-                <TrendingUp className="h-6 w-6" />
+                <TrendingUp className="h-6 w-6" aria-hidden="true" />
               </div>
               <h2 className="text-sm font-semibold text-[var(--color-text)]">
                 No performance data yet
@@ -484,7 +466,7 @@ export default function Trends() {
               <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--color-text-muted)]">
                 Start logging your daily progress to see your performance trends and insights here.
               </p>
-            </div>
+            </Card>
           )}
         </>
       )}
