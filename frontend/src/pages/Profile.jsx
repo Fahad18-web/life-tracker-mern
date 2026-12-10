@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -10,6 +11,7 @@ import {
   CalendarDays,
   Sparkles
 } from 'lucide-react';
+
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
@@ -21,6 +23,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Divider } from '@astryxdesign/core/Divider';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Tooltip } from '@astryxdesign/core/Tooltip';
+
 import { useAuth } from '../contexts/AuthContext';
 import {
   fetchProfile,
@@ -28,6 +31,7 @@ import {
   changePassword,
   deleteAccount
 } from '../api/userAPI';
+
 import Avatar from '../components/Avatar';
 import { AVATAR_PRESETS } from '../config/avatarPresets';
 import PasswordStrength from '../components/PasswordStrength';
@@ -64,22 +68,26 @@ function formatCalendarDate(dateString, options = {}) {
 
 function LoadingProfile() {
   return (
-    <div className="space-y-6" role="status" aria-busy="true">
+    <div className="min-w-0 space-y-6" role="status" aria-busy="true">
       <span className="sr-only">Loading profile…</span>
+
       <div className="space-y-2">
         <Skeleton width={90} height={14} radius={1} index={0} />
         <Skeleton width={200} height={32} radius={2} index={1} />
         <Skeleton width={260} height={16} radius={1} index={2} />
       </div>
+
       <Card padding={6}>
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           <Skeleton width={64} height={64} radius="rounded" index={3} />
-          <div className="space-y-2">
+
+          <div className="min-w-0 space-y-2">
             <Skeleton width={160} height={20} radius={1} index={4} />
             <Skeleton width={220} height={14} radius={1} index={5} />
           </div>
         </div>
       </Card>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <Card key={i} padding={4}>
@@ -102,7 +110,11 @@ export default function Profile() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const [editForm, setEditForm] = useState({ name: '', email: '' });
+  const [editForm, setEditForm] = useState({
+    name: '',
+    email: ''
+  });
+
   const [editSaving, setEditSaving] = useState(false);
 
   const [passForm, setPassForm] = useState({
@@ -110,7 +122,9 @@ export default function Profile() {
     newPassword: '',
     confirmPassword: ''
   });
+
   const [passSaving, setPassSaving] = useState(false);
+
   const [passVisible, setPassVisible] = useState({
     current: false,
     new: false,
@@ -128,6 +142,7 @@ export default function Profile() {
 
         setProfile(res.data.user);
         setStats(res.data.stats);
+
         setEditForm({
           name: res.data.user.name,
           email: res.data.user.email
@@ -153,6 +168,7 @@ export default function Profile() {
   const handleAvatarSelect = async (avatarId) => {
     try {
       const res = await updateProfile({ avatar: avatarId });
+
       syncUser(res.data.user);
 
       toast.success(avatarId ? 'Avatar updated' : 'Avatar cleared');
@@ -174,6 +190,7 @@ export default function Profile() {
 
     try {
       const res = await updateProfile(editForm);
+
       syncUser(res.data.user);
       toast.success('Profile updated!');
     } catch (err) {
@@ -266,11 +283,13 @@ export default function Profile() {
     : '';
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 w-full space-y-6">
+
       {/* Page Header */}
-      <div>
+      <div className="min-w-0">
         <div className="mb-1 inline-flex items-center gap-2 text-[var(--color-brand-400)]">
-          <User className="h-4 w-4" aria-hidden="true" />
+          <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+
           <span className="text-xs font-semibold uppercase tracking-wider">
             Profile
           </span>
@@ -287,36 +306,47 @@ export default function Profile() {
 
       {/* Profile Overview */}
       <Card padding={6}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <div className="flex min-w-0 flex-1 items-start gap-4">
-            <div className="shrink-0 rounded-full border-2 border-[var(--color-brand-500)]/30 p-0.5">
-              <Avatar
-                avatar={profile?.avatar}
-                name={profile?.name}
-                size={64}
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 md:grid-cols-[auto_minmax(0,1fr)_auto]">
+
+          {/* Avatar */}
+          <div className="row-start-1 shrink-0 rounded-full border-2 border-[var(--color-brand-500)]/30 p-0.5">
+            <Avatar
+              avatar={profile?.avatar}
+              name={profile?.name}
+              size={64}
+            />
+          </div>
+
+          {/* User Information */}
+          <div className="min-w-0 row-start-1">
+            <p className="min-w-0 break-words text-lg font-semibold text-[var(--color-text)]">
+              {profile?.name}
+            </p>
+
+            <p className="mt-1 min-w-0 break-all text-sm text-[var(--color-text-secondary)]">
+              {profile?.email}
+            </p>
+
+            <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[var(--color-text-muted)]">
+              <CalendarDays
+                className="h-3.5 w-3.5 shrink-0"
+                aria-hidden="true"
               />
-            </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="break-words text-lg font-semibold text-[var(--color-text)]">
-                {profile?.name}
-              </p>
-
-              <p className="break-words text-sm text-[var(--color-text-secondary)] [overflow-wrap:anywhere]">
-                {profile?.email}
-              </p>
-
-              <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-                <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Member since {joinedDate}</span>
-              </div>
+              <span>Member since {joinedDate}</span>
             </div>
           </div>
 
-          <div className="max-w-full self-start sm:shrink-0">
+          {/* Membership Badge */}
+          <div className="col-start-2 row-start-2 min-w-0 justify-self-start md:col-start-3 md:row-start-1 md:justify-self-end">
             <Badge
               variant="success"
-              icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
+              icon={
+                <Sparkles
+                  className="h-3.5 w-3.5"
+                  aria-hidden="true"
+                />
+              }
               label="LifeTracker Member"
             />
           </div>
@@ -324,7 +354,8 @@ export default function Profile() {
 
         <Divider className="my-5" />
 
-        <div>
+        {/* Avatar Selection */}
+        <div className="min-w-0">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
             Choose avatar
           </p>
@@ -336,7 +367,7 @@ export default function Profile() {
                 aria-label="Use initials"
                 aria-pressed={!profile?.avatar}
                 onClick={() => handleAvatarSelect(null)}
-                className={`flex h-11 w-11 items-center justify-center rounded-full border text-xs font-bold transition ${
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition ${
                   !profile?.avatar
                     ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)] ring-2 ring-[var(--color-brand-500)]/25'
                     : 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-brand-500)]'
@@ -356,13 +387,17 @@ export default function Profile() {
                     aria-label={`Select ${p.label} avatar`}
                     aria-pressed={active}
                     onClick={() => handleAvatarSelect(p.id)}
-                    className={`rounded-full border p-0.5 transition ${
+                    className={`shrink-0 rounded-full border p-0.5 transition ${
                       active
                         ? 'border-[var(--color-brand-500)] ring-2 ring-[var(--color-brand-500)]/40'
                         : 'border-[var(--color-border)] hover:border-[var(--color-brand-500)]'
                     }`}
                   >
-                    <Avatar avatar={p.id} name={p.label} size={40} />
+                    <Avatar
+                      avatar={p.id}
+                      name={p.label}
+                      size={40}
+                    />
                   </button>
                 </Tooltip>
               );
@@ -373,7 +408,10 @@ export default function Profile() {
 
       {/* Account Statistics */}
       {stats && (
-        <section aria-labelledby="profile-stats-heading">
+        <section
+          className="min-w-0"
+          aria-labelledby="profile-stats-heading"
+        >
           <h2
             id="profile-stats-heading"
             className="mb-3 text-sm font-semibold text-[var(--color-text)]"
@@ -381,7 +419,7 @@ export default function Profile() {
             Account Stats
           </h2>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               {
                 label: 'Total Entries',
@@ -447,12 +485,16 @@ export default function Profile() {
       )}
 
       {/* Account Settings */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+
         {/* Edit Profile */}
         <Card padding={5}>
           <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12">
-              <User className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden="true" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12">
+              <User
+                className="h-4 w-4 text-[var(--color-brand-400)]"
+                aria-hidden="true"
+              />
             </div>
 
             <h2 className="text-sm font-semibold text-[var(--color-text)]">
@@ -462,7 +504,7 @@ export default function Profile() {
 
           <Divider className="mb-5" />
 
-          <form onSubmit={handleEditSave} className="space-y-4">
+          <form onSubmit={handleEditSave} className="min-w-0 space-y-4">
             <FormLayout defaultOptionality="required">
               <TextInput
                 id="profile-name"
@@ -474,7 +516,10 @@ export default function Profile() {
                 width="100%"
                 value={editForm.name}
                 onChange={(value) =>
-                  setEditForm((p) => ({ ...p, name: value.slice(0, 60) }))
+                  setEditForm((p) => ({
+                    ...p,
+                    name: value.slice(0, 60)
+                  }))
                 }
               />
 
@@ -488,7 +533,10 @@ export default function Profile() {
                 width="100%"
                 value={editForm.email}
                 onChange={(value) =>
-                  setEditForm((p) => ({ ...p, email: value }))
+                  setEditForm((p) => ({
+                    ...p,
+                    email: value
+                  }))
                 }
               />
             </FormLayout>
@@ -508,8 +556,11 @@ export default function Profile() {
         {/* Change Password */}
         <Card padding={5}>
           <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12">
-              <Lock className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden="true" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12">
+              <Lock
+                className="h-4 w-4 text-[var(--color-brand-400)]"
+                aria-hidden="true"
+              />
             </div>
 
             <h2 className="text-sm font-semibold text-[var(--color-text)]">
@@ -519,7 +570,7 @@ export default function Profile() {
 
           <Divider className="mb-5" />
 
-          <form onSubmit={handlePassSave} className="space-y-4">
+          <form onSubmit={handlePassSave} className="min-w-0 space-y-4">
             <FormLayout defaultOptionality="required">
               {[
                 {
@@ -538,7 +589,7 @@ export default function Profile() {
                   vis: 'confirm'
                 }
               ].map((f) => (
-                <div key={f.key}>
+                <div key={f.key} className="min-w-0">
                   <InputGroup label={f.label} size="lg" isRequired>
                     <TextInput
                       id={`pass-${f.vis}`}
@@ -571,13 +622,21 @@ export default function Profile() {
                     <IconButton
                       icon={
                         passVisible[f.vis] ? (
-                          <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          <EyeOff
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <Eye className="h-4 w-4" aria-hidden="true" />
+                          <Eye
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
                         )
                       }
                       label={
-                        passVisible[f.vis] ? 'Hide password' : 'Show password'
+                        passVisible[f.vis]
+                          ? 'Hide password'
+                          : 'Show password'
                       }
                       variant="ghost"
                       size="lg"
@@ -619,16 +678,21 @@ export default function Profile() {
           description="Deleting your account permanently removes all entries, habits, and data. This cannot be undone."
         />
 
-        <div className="mt-4">
+        <div className="mt-4 min-w-0">
           {!deleteConfirm ? (
             <Button
               variant="destructive"
-              icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+              icon={
+                <Trash2
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                />
+              }
               label="Delete Account"
               onClick={() => setDeleteConfirm(true)}
             />
           ) : (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <TextInput
                   type="password"
@@ -642,24 +706,26 @@ export default function Profile() {
                 />
               </div>
 
-              <Button
-                variant="destructive"
-                size="lg"
-                isLoading={deleteLoading}
-                isDisabled={deleteLoading}
-                label={deleteLoading ? 'Deleting…' : 'Confirm Delete'}
-                onClick={handleDelete}
-              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="destructive"
+                  size="lg"
+                  isLoading={deleteLoading}
+                  isDisabled={deleteLoading}
+                  label={deleteLoading ? 'Deleting…' : 'Confirm Delete'}
+                  onClick={handleDelete}
+                />
 
-              <Button
-                variant="secondary"
-                size="lg"
-                label="Cancel"
-                onClick={() => {
-                  setDeleteConfirm(false);
-                  setDeletePass('');
-                }}
-              />
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  label="Cancel"
+                  onClick={() => {
+                    setDeleteConfirm(false);
+                    setDeletePass('');
+                  }}
+                />
+              </div>
             </div>
           )}
         </div>
