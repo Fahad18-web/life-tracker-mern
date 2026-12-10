@@ -1,4 +1,3 @@
-
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const { normalizeHabitName } = require('../utils/habitCatalog');
@@ -294,6 +293,14 @@ class AuthService {
       }
 
       allowed.dailyReminderHour = hour;
+    }
+
+    if (updates.ramadanMode !== undefined) {
+      if (typeof updates.ramadanMode !== 'boolean') {
+        throw new AppError('ramadanMode must be true or false.', 400);
+      }
+
+      allowed.ramadanMode = updates.ramadanMode;
     }
 
     if (Array.isArray(updates.customHabits)) {

@@ -16,6 +16,7 @@ const {
 const { buildWeekdayPattern } = require('../utils/weekdayPattern');
 const { buildMoodHabitPattern } = require('../utils/moodHabitPattern');
 const { buildCustomHabitInsights } = require('../utils/customHabitInsights');
+const { buildPrayerSummary } = require('../utils/prayerSummary');
 const {
   SCHEDULE_TYPES,
   calcScheduledStreak,
@@ -390,7 +391,7 @@ class AnalyticsService {
         userId,
         date: { $gte: yearFromStr, $lte: today }
       })
-        .select('date netScore mood grade good bad customHabits')
+        .select('date netScore mood grade good bad customHabits prayers ramadan')
         .sort({ date: 1 })
         .lean(),
       this._loadSchedules(userId)
@@ -413,7 +414,9 @@ class AnalyticsService {
       // Additive: rate, trend and best weekday for each custom habit.
       customHabitInsights: buildCustomHabitInsights(entries, today, {
         schedules: schedules.custom
-      })
+      }),
+      // Additive: five prayers and the fast over the last 30 days.
+      prayerSummary: buildPrayerSummary(entries, today)
     };
   }
 

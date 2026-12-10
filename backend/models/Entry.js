@@ -34,6 +34,17 @@ const EntrySchema = new mongoose.Schema({
     type:      { type: String, enum: ['good', 'bad'] },
     completed: { type: Boolean, default: false }
   }],
+  // Optional. Absent means "not tracked that day", never "missed".
+  prayers: {
+    fajr:    { type: Boolean },
+    dhuhr:   { type: Boolean },
+    asr:     { type: Boolean },
+    maghrib: { type: Boolean },
+    isha:    { type: Boolean }
+  },
+  ramadan: {
+    fasted: { type: Boolean }
+  },
   mood:     { type: Number, min: 1, max: 5, required: true },
   notes:    { type: String, trim: true, maxlength: 1000, default: '' },
   netScore: { type: Number },

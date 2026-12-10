@@ -101,7 +101,11 @@ const UserSchema = new mongoose.Schema({
       }],
       default: []
     },
-    habitSchedules: habitScheduleFields
+    habitSchedules: habitScheduleFields,
+    ramadanMode: {
+      type: Boolean,
+      default: false
+    }
   }
 }, { timestamps: true });
 

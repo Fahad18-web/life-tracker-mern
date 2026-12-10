@@ -1,6 +1,11 @@
 const Entry = require('../models/Entry');
 const AppError = require('../utils/AppError');
 const {
+  normalizePrayers,
+  normalizeRamadan,
+  applyPrayerRules
+} = require('../utils/prayerLog');
+const {
   isValidDateString,
   getTodayInTimeZone,
   normalizeTimeZone
@@ -42,6 +47,11 @@ class EntriesService {
   async saveEntry(userId, data, { timeZone, now = new Date() } = {}) {
     const { date, good, bad, mood, notes, customHabits = [] } = data;
 
+    // Optional extras. undefined means "not sent": whatever is stored stays.
+    const prayers = normalizePrayers(data.prayers);
+    const ramadan = normalizeRamadan(data.ramadan);
+    const goodWithPrayer = applyPrayerRules(good, prayers);
+
     if (!date || !mood) {
       throw new AppError('Date and mood are required', 400);
     }
@@ -60,20 +70,24 @@ class EntriesService {
     let entry = await Entry.findOne({ userId, date });
 
     if (entry) {
-      entry.good = good;
+      entry.good = goodWithPrayer;
       entry.bad = bad;
       entry.mood = mood;
       entry.notes = notes || '';
       entry.customHabits = customHabits;
+      if (prayers !== undefined) entry.prayers = prayers;
+      if (ramadan !== undefined) entry.ramadan = ramadan;
     } else {
       entry = new Entry({
         userId,
         date,
-        good,
+        good: goodWithPrayer,
         bad,
         mood,
         notes: notes || '',
-        customHabits
+        customHabits,
+        ...(prayers !== undefined && { prayers }),
+        ...(ramadan !== undefined && { ramadan })
       });
     }
 

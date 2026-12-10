@@ -55,7 +55,7 @@ test('insights include the weekday pattern next to the existing fields', async (
 
   assert.deepEqual(
     Object.keys(result).sort(),
-    ['customHabitInsights', 'insight', 'moodHabitPattern', 'personalFocus', 'records', 'weekdayPattern']
+    ['customHabitInsights', 'insight', 'moodHabitPattern', 'personalFocus', 'prayerSummary', 'records', 'weekdayPattern']
   );
   assert.equal(result.weekdayPattern.totalEntries, 2);
   assert.equal(result.weekdayPattern.days.length, 7);
