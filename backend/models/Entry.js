@@ -45,6 +45,17 @@ const EntrySchema = new mongoose.Schema({
   ramadan: {
     fasted: { type: Boolean }
   },
+  // The built-in habits that counted when this day was saved. Absent = all.
+  tracked: {
+    type: new mongoose.Schema(
+      {
+        good: { type: [String], default: [] },
+        bad:  { type: [String], default: [] }
+      },
+      { _id: false }
+    ),
+    default: undefined
+  },
   mood:     { type: Number, min: 1, max: 5, required: true },
   notes:    { type: String, trim: true, maxlength: 1000, default: '' },
   netScore: { type: Number },
@@ -60,8 +71,12 @@ EntrySchema.index({ userId: 1, date: -1 });
 
 // ── Auto-calculate netScore + grade ──────────────────
 EntrySchema.pre('save', function (next) {
-  const goodKeys = Object.keys(this.good);
-  const badKeys  = Object.keys(this.bad);
+  // Only the habits this day tracked count. Old entries have no snapshot and
+  // count every built-in habit, exactly as before.
+  const trackedGood = this.tracked ? this.tracked.good : null;
+  const trackedBad  = this.tracked ? this.tracked.bad  : null;
+  const goodKeys = Object.keys(this.good).filter(k => !trackedGood || trackedGood.includes(k));
+  const badKeys  = Object.keys(this.bad).filter(k  => !trackedBad  || trackedBad.includes(k));
 
   const defaultGoodDone = goodKeys.filter(k => this.good[k]).length;
   const defaultBadDone  = badKeys.filter(k  => this.bad[k]).length;

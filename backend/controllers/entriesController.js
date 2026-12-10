@@ -25,7 +25,8 @@ const getEntryByDate = async (req, res, next) => {
 const saveEntry = async (req, res, next) => {
   try {
     const entry = await entriesService.saveEntry(req.user._id, req.body, {
-      timeZone: req.user.timezone
+      timeZone: req.user.timezone,
+      trackedHabits: req.user.preferences?.trackedHabits
     });
     return created(res, { entry });
   } catch (err) {

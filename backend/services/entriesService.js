@@ -1,5 +1,6 @@
 const Entry = require('../models/Entry');
 const AppError = require('../utils/AppError');
+const { readTrackedHabits } = require('../utils/trackedHabits');
 const {
   normalizePrayers,
   normalizeRamadan,
@@ -43,8 +44,9 @@ class EntriesService {
    * @param {object} [options]
    * @param {string} [options.timeZone] user's IANA timezone (falls back to Asia/Karachi)
    * @param {Date}   [options.now]      injectable clock for tests
+   * @param {object|null} [options.trackedHabits] the user's saved habit selection
    */
-  async saveEntry(userId, data, { timeZone, now = new Date() } = {}) {
+  async saveEntry(userId, data, { timeZone, now = new Date(), trackedHabits } = {}) {
     const { date, good, bad, mood, notes, customHabits = [] } = data;
 
     // Optional extras. undefined means "not sent": whatever is stored stays.
@@ -67,6 +69,9 @@ class EntriesService {
       throw new AppError('Entries cannot be saved for a future date', 400);
     }
 
+    // The selection this day is saved with (null = every built-in habit).
+    const selection = readTrackedHabits(trackedHabits);
+
     let entry = await Entry.findOne({ userId, date });
 
     if (entry) {
@@ -75,6 +80,9 @@ class EntriesService {
       entry.mood = mood;
       entry.notes = notes || '';
       entry.customHabits = customHabits;
+      // Today follows the current selection; a past day keeps the one it was
+      // saved with, so its score never changes behind the user's back.
+      if (date === today) entry.tracked = selection || undefined;
       if (prayers !== undefined) entry.prayers = prayers;
       if (ramadan !== undefined) entry.ramadan = ramadan;
     } else {
@@ -86,6 +94,7 @@ class EntriesService {
         mood,
         notes: notes || '',
         customHabits,
+        ...(selection && { tracked: selection }),
         ...(prayers !== undefined && { prayers }),
         ...(ramadan !== undefined && { ramadan })
       });

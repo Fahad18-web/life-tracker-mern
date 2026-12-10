@@ -12,6 +12,7 @@ const {
   sendPasswordResetEmail
 } = require('./emailService');
 const { normalizeTimeZone } = require('../utils/dateUtils');
+const { normalizeTrackedHabits } = require('../utils/trackedHabits');
 
 function publicUser(user) {
   return {
@@ -301,6 +302,10 @@ class AuthService {
       }
 
       allowed.ramadanMode = updates.ramadanMode;
+    }
+
+    if (updates.trackedHabits !== undefined) {
+      allowed.trackedHabits = normalizeTrackedHabits(updates.trackedHabits);
     }
 
     if (Array.isArray(updates.customHabits)) {

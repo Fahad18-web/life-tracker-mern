@@ -105,6 +105,17 @@ const UserSchema = new mongoose.Schema({
     ramadanMode: {
       type: Boolean,
       default: false
+    },
+    // Which built-in habits are tracked. Absent / null = all of them.
+    trackedHabits: {
+      type: new mongoose.Schema(
+        {
+          good: { type: [String], default: [] },
+          bad: { type: [String], default: [] }
+        },
+        { _id: false }
+      ),
+      default: undefined
     }
   }
 }, { timestamps: true });
