@@ -1,4 +1,3 @@
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -76,7 +75,8 @@ test('Entry saving uses the same timezone-aware date key', () => {
 
 test('Existing habit scoring and entry payload fields are preserved', () => {
   assert.match(source, /function calcScore\(/);
-  assert.match(source, /Math\.round\(gs - bs \* 0\.5\)/);
+  assert.match(fs.readFileSync(new URL('../src/utils/dayScore.js', import.meta.url), 'utf8'), /Math\.round\(gs - bs \* 0\.5\)/);
+  assert.match(source, /calcDayScore\(/);
   assert.match(source, /customHabits:\s*customHabitsPayload/);
   assert.match(source, /good,\s*bad,\s*mood,\s*notes/);
 });
@@ -84,4 +84,3 @@ test('Existing habit scoring and entry payload fields are preserved', () => {
 test('Old UTC TODAY helper is removed', () => {
   assert.doesNotMatch(source, /const\s+TODAY\s*=/);
 });
-

@@ -182,10 +182,11 @@ test('Log saves Ramadan mode through the preferences API and updates the user', 
 
 test('Log still keeps the score formula and the earlier hints', () => {
   const log = read('src/pages/Log.jsx');
-  assert.match(log, /Math\.round\(gs - bs \* 0\.5\)/);
+  assert.match(fs.readFileSync(new URL('../src/utils/dayScore.js', import.meta.url), 'utf8'), /Math\.round\(gs - bs \* 0\.5\)/);
+  assert.match(log, /calcDayScore\(/);
   assert.match(log, /getTodayStatus\(builtInSchedules\[key\]\?\.schedule, today\)/);
-  assert.match(log, /function calcScore\(good, bad, customHabits, customStates\)/);
-  assert.match(log, /calcScore\(good, bad, customHabits, customStates\)/);
+  assert.match(log, /function calcScore\(good, bad, customHabits, customStates, tracked\)/);
+  assert.match(log, /calcScore\(good, bad, customHabits, customStates, tracked\)/);
 });
 
 test('the Dashboard shows the prayer card in the Insights tab', () => {

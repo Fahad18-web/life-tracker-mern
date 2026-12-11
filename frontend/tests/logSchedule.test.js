@@ -35,7 +35,8 @@ test('bad habits never get a schedule hint', () => {
 });
 
 test('the hint is display only: scoring and the saved entry are untouched', () => {
-  assert.match(log, /Math\.round\(gs - bs \* 0\.5\)/);
+  assert.match(fs.readFileSync(new URL('../src/utils/dayScore.js', import.meta.url), 'utf8'), /Math\.round\(gs - bs \* 0\.5\)/);
+  assert.match(log, /calcDayScore\(/);
   assert.match(log, /customHabits:\s*customHabitsPayload/);
   assert.match(log, /good,\s*bad,\s*mood,\s*notes/);
   assert.doesNotMatch(log, /getTodayStatus\([^)]*\)\.kind/);

@@ -38,6 +38,8 @@ import {
   shouldSuggestRamadan,
   togglePrayer
 } from '../utils/prayers';
+import { resolveTracked } from '../utils/trackedHabits';
+import { calcDayScore } from '../utils/dayScore';
 
 const INITIAL_GOOD = {
   morning: false,
@@ -77,36 +79,8 @@ const BAD_META = {
   fajr: { label: 'Missing Fajr', icon: Mosque }
 };
 
-function calcScore(good, bad, customHabits, customStates) {
-  const goodKeys = Object.keys(good);
-  const badKeys = Object.keys(bad);
-
-  const goodDone = goodKeys.filter((k) => good[k]).length;
-  const badDone = badKeys.filter((k) => bad[k]).length;
-
-  const customGoodTotal = customHabits.filter((h) => h.type === 'good').length;
-  const customBadTotal = customHabits.filter((h) => h.type === 'bad').length;
-
-  const customGoodDone = customHabits.filter(
-    (h) => h.type === 'good' && customStates[h._id]
-  ).length;
-
-  const customBadDone = customHabits.filter(
-    (h) => h.type === 'bad' && customStates[h._id]
-  ).length;
-
-  const totalGood = goodKeys.length + customGoodTotal;
-  const totalBad = badKeys.length + customBadTotal;
-
-  const gs = totalGood > 0
-    ? ((goodDone + customGoodDone) / totalGood) * 100
-    : 0;
-
-  const bs = totalBad > 0
-    ? ((badDone + customBadDone) / totalBad) * 100
-    : 0;
-
-  return Math.round(gs - bs * 0.5);
+function calcScore(good, bad, customHabits, customStates, tracked) {
+  return calcDayScore({ good, bad, customHabits, customStates, tracked });
 }
 
 function scoreColor(score) {
@@ -181,6 +155,8 @@ export default function Log() {
   const [fastTracked, setFastTracked] = useState(false);
   const [ramadanSaving, setRamadanSaving] = useState(false);
   const ramadanMode = user?.preferences?.ramadanMode === true;
+  // The built-in habits this user tracks (all of them when there is no choice).
+  const tracked = resolveTracked(user?.preferences?.trackedHabits);
 
   // Resolve today's date using the authenticated user's timezone.
   const currentDate = new Date();
@@ -293,7 +269,7 @@ export default function Log() {
   const toggleCustom = (id) =>
     setCustomStates((p) => ({ ...p, [id]: !p[id] }));
 
-  const score = calcScore(good, bad, customHabits, customStates);
+  const score = calcScore(good, bad, customHabits, customStates, tracked);
 
   const handleSave = async () => {
     setSaving(true);
@@ -455,7 +431,7 @@ export default function Log() {
         <Divider className="mb-4" />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Object.keys(INITIAL_GOOD).map((key) => {
+          {Object.keys(INITIAL_GOOD).filter((key) => tracked.good.includes(key)).map((key) => {
             const Icon = GOOD_META[key].icon;
 
             return (
@@ -508,7 +484,7 @@ export default function Log() {
         <Divider className="mb-4" />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Object.keys(INITIAL_BAD).map((key) => {
+          {Object.keys(INITIAL_BAD).filter((key) => tracked.bad.includes(key)).map((key) => {
             const Icon = BAD_META[key].icon;
 
             return (
