@@ -24,6 +24,8 @@ const {
   getScheduleForDate
 } = require('../utils/habitSchedule');
 
+const { resolveTrackedHabits, isTrackedOnEntry } = require('../utils/trackedHabits');
+
 const RECENT_STREAK_WINDOW_DAYS = 120;
 
 const HABIT_KEYS = [
@@ -65,7 +67,7 @@ class AnalyticsService {
    */
   async _loadSchedules(userId) {
     const user = await User.findById(userId)
-      .select('preferences.habitSchedules')
+      .select('preferences.habitSchedules preferences.trackedHabits')
       .lean();
 
     const stored = user?.preferences?.habitSchedules || {};
@@ -91,7 +93,10 @@ class AnalyticsService {
       }
     }
 
-    return { builtin, custom };
+    // The built-in habits this user tracks (all of them when never chosen).
+    const tracked = resolveTrackedHabits(user?.preferences?.trackedHabits);
+
+    return { builtin, custom, tracked };
   }
 
   /** Schedule-aware streak, limited to the loaded history window. */
@@ -199,7 +204,8 @@ class AnalyticsService {
 
     const streaks = {};
 
-    HABIT_KEYS.forEach((habit) => {
+    // Habits the user dropped have no streak to show.
+    HABIT_KEYS.filter((habit) => schedules.tracked.good.includes(habit)).forEach((habit) => {
       if (schedules.builtin[habit]) {
         const versions = schedules.builtin[habit];
         const result = this._scheduledStreak(
@@ -391,7 +397,7 @@ class AnalyticsService {
         userId,
         date: { $gte: yearFromStr, $lte: today }
       })
-        .select('date netScore mood grade good bad customHabits prayers ramadan')
+        .select('date netScore mood grade good bad customHabits prayers ramadan tracked')
         .sort({ date: 1 })
         .lean(),
       this._loadSchedules(userId)
@@ -402,14 +408,15 @@ class AnalyticsService {
     );
 
     return {
-      insight: this._buildWeeklyInsight(weekEntries),
-      records: this._buildRecords(entries),
-      personalFocus: this._buildPersonalFocus(weekEntries),
+      insight: this._buildWeeklyInsight(weekEntries, schedules.tracked),
+      records: this._buildRecords(entries, schedules.tracked),
+      personalFocus: this._buildPersonalFocus(weekEntries, schedules.tracked),
       // Additive: average score per weekday over the last 90 days.
       weekdayPattern: buildWeekdayPattern(entries, today),
       // Additive: mood on days a habit was done versus not done (90 days).
       moodHabitPattern: buildMoodHabitPattern(entries, today, {
-        schedules: schedules.builtin
+        schedules: schedules.builtin,
+        tracked: schedules.tracked
       }),
       // Additive: rate, trend and best weekday for each custom habit.
       customHabitInsights: buildCustomHabitInsights(entries, today, {
@@ -665,7 +672,7 @@ class AnalyticsService {
     return series;
   }
 
-  _buildWeeklyInsight(weekEntries) {
+  _buildWeeklyInsight(weekEntries, tracked = resolveTrackedHabits(null)) {
     if (!weekEntries.length) {
       return {
         type: 'empty',
@@ -685,22 +692,29 @@ class AnalyticsService {
       hydration: 'Hydration'
     };
 
+    // Only habits the user tracks are compared. A day that did not track a
+    // habit is not a missed day, so ticks are only read where it was tracked.
+    const keys = HABIT_KEYS.filter((key) => tracked.good.includes(key));
     const counts = {};
+    const daysTracked = {};
 
-    HABIT_KEYS.forEach((key) => {
+    keys.forEach((key) => {
       counts[key] = 0;
+      daysTracked[key] = 0;
     });
 
     for (const entry of weekEntries) {
-      for (const key of HABIT_KEYS) {
+      for (const key of keys) {
+        if (!isTrackedOnEntry(entry, 'good', key)) continue;
+        daysTracked[key] += 1;
         if (entry.good?.[key]) counts[key] += 1;
       }
     }
 
-    let strongest = HABIT_KEYS[0];
-    let weakest = HABIT_KEYS[0];
+    let strongest = keys[0];
+    let weakest = keys[0];
 
-    for (const key of HABIT_KEYS) {
+    for (const key of keys) {
       if (counts[key] > counts[strongest]) strongest = key;
       if (counts[key] < counts[weakest]) weakest = key;
     }
@@ -720,7 +734,7 @@ class AnalyticsService {
         loggedDays
     );
 
-    if (counts[strongest] >= 4 && counts[strongest] > counts[weakest]) {
+    if (keys.length > 0 && counts[strongest] >= 4 && counts[strongest] > counts[weakest]) {
       return {
         type: 'strength',
         title: 'Weekly strength',
@@ -728,7 +742,7 @@ class AnalyticsService {
       };
     }
 
-    if (counts[weakest] <= 2 && loggedDays >= 3) {
+    if (keys.length > 0 && counts[weakest] <= 2 && daysTracked[weakest] >= 3) {
       return {
         type: 'focus',
         title: 'Gentle focus',
@@ -760,8 +774,8 @@ class AnalyticsService {
   /**
    * Personalized weekly focus from the last 7 days of logs (no AI).
    */
-  _buildPersonalFocus(weekEntries) {
-    const GOOD_KEYS = [
+  _buildPersonalFocus(weekEntries, tracked = resolveTrackedHabits(null)) {
+    const ALL_GOOD_KEYS = [
       'morning',
       'exercise',
       'reading',
@@ -772,7 +786,7 @@ class AnalyticsService {
       'hydration'
     ];
 
-    const BAD_KEYS = [
+    const ALL_BAD_KEYS = [
       'social',
       'procrastination',
       'junk',
@@ -798,6 +812,10 @@ class AnalyticsService {
       late: 'Sleeping late',
       fajr: 'Missing Fajr'
     };
+
+    // Only habits the user tracks can become the focus.
+    const GOOD_KEYS = ALL_GOOD_KEYS.filter((key) => tracked.good.includes(key));
+    const BAD_KEYS = ALL_BAD_KEYS.filter((key) => tracked.bad.includes(key));
 
     const loggedDays = weekEntries.length;
 
@@ -829,36 +847,54 @@ class AnalyticsService {
       badCounts[key] = 0;
     });
 
+    // Days each habit was actually tracked this week (a habit added mid-week
+    // has fewer), used as its own denominator.
+    const goodDays = {};
+    const badDays = {};
+    GOOD_KEYS.forEach((key) => { goodDays[key] = 0; });
+    BAD_KEYS.forEach((key) => { badDays[key] = 0; });
+
     for (const entry of weekEntries) {
       for (const key of GOOD_KEYS) {
+        if (!isTrackedOnEntry(entry, 'good', key)) continue;
+        goodDays[key] += 1;
         if (entry.good?.[key]) goodCounts[key] += 1;
       }
 
       for (const key of BAD_KEYS) {
+        if (!isTrackedOnEntry(entry, 'bad', key)) continue;
+        badDays[key] += 1;
         if (entry.bad?.[key]) badCounts[key] += 1;
       }
     }
 
-    let weakestGood = GOOD_KEYS[0];
+    // Only habits that were tracked on at least one day this week can be picked.
+    const goodCandidates = GOOD_KEYS.filter((key) => goodDays[key] > 0);
+    const badCandidates = BAD_KEYS.filter((key) => badDays[key] > 0);
 
-    for (const key of GOOD_KEYS) {
+    let weakestGood = goodCandidates[0];
+
+    for (const key of goodCandidates) {
       if (goodCounts[key] < goodCounts[weakestGood]) {
         weakestGood = key;
       }
     }
 
-    let worstBad = BAD_KEYS[0];
+    let worstBad = badCandidates[0];
 
-    for (const key of BAD_KEYS) {
+    for (const key of badCandidates) {
       if (badCounts[key] > badCounts[worstBad]) {
         worstBad = key;
       }
     }
 
-    const goodScore = goodCounts[weakestGood];
-    const badScore = badCounts[worstBad];
+    const goodScore = weakestGood ? goodCounts[weakestGood] : 0;
+    const badScore = worstBad ? badCounts[worstBad] : 0;
 
-    if (badScore >= 2 && badScore >= loggedDays - goodScore) {
+    // With no good habit tracked there is nothing to compare against.
+    const badLeads = weakestGood ? badScore >= goodDays[weakestGood] - goodScore : true;
+
+    if (badScore >= 2 && badLeads) {
       return {
         type: 'reduce_bad',
         title: 'This week’s focus',
@@ -867,7 +903,7 @@ class AnalyticsService {
         kind: 'bad',
         count: badScore,
         loggedDays,
-        message: `${BAD_LABELS[worstBad]} showed up ${badScore}/${loggedDays} logged day(s). One cleaner day this week is real progress — consider linking a replacement pair.`,
+        message: `${BAD_LABELS[worstBad]} showed up ${badScore}/${badDays[worstBad]} logged day(s). One cleaner day this week is real progress — consider linking a replacement pair.`,
         cta: {
           label: 'Log today',
           to: '/log'
@@ -879,6 +915,20 @@ class AnalyticsService {
       };
     }
 
+    if (!weakestGood) {
+      return {
+        type: 'empty',
+        title: 'This week’s focus',
+        habitKey: null,
+        habitLabel: null,
+        kind: null,
+        count: 0,
+        loggedDays,
+        message: 'Keep logging — a personal focus appears once there is enough to compare.',
+        cta: { label: 'Log today', to: '/log' }
+      };
+    }
+
     return {
       type: 'build_good',
       title: 'This week’s focus',
@@ -887,7 +937,7 @@ class AnalyticsService {
       kind: 'good',
       count: goodScore,
       loggedDays,
-      message: `${GOOD_LABELS[weakestGood]} only ${goodScore}/${loggedDays} day(s) so far. Make that your one intentional win when you log today.`,
+      message: `${GOOD_LABELS[weakestGood]} only ${goodScore}/${goodDays[weakestGood]} day(s) so far. Make that your one intentional win when you log today.`,
       cta: {
         label: 'Log today',
         to: '/log'
@@ -896,7 +946,7 @@ class AnalyticsService {
     };
   }
 
-  _buildRecords(entries) {
+  _buildRecords(entries, tracked = resolveTrackedHabits(null)) {
     if (!entries.length) {
       return {
         longestStreak: 0,
@@ -930,7 +980,9 @@ class AnalyticsService {
       let goodCount = 0;
 
       for (const key of HABIT_KEYS) {
-        if (entry.good?.[key]) goodCount += 1;
+        if (tracked.good.includes(key) && entry.good?.[key] && isTrackedOnEntry(entry, 'good', key)) {
+          goodCount += 1;
+        }
       }
 
       if (goodCount > mostHabitsInDay) {

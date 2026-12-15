@@ -36,3 +36,17 @@ export function selectionFromChoice(goodChosen, badChosen) {
   const bad = BAD_KEYS.filter((key) => badChosen.includes(key));
   return good.length === GOOD_KEYS.length && bad.length === BAD_KEYS.length ? null : { good, bad };
 }
+/**
+ * Replacement pairs that make sense for today's log. A pair that uses a
+ * built-in habit the user does not track is hidden here (it would read as
+ * "avoided" or "not done" for a habit that is not on the page). Custom habits
+ * are always kept.
+ */
+export function visiblePairs(pairs, tracked) {
+  const t = tracked || { good: GOOD_KEYS, bad: BAD_KEYS };
+  return (Array.isArray(pairs) ? pairs : []).filter(
+    (p) =>
+      (p?.isCustomBad || t.bad.includes(p?.badHabit)) &&
+      (p?.isCustomGood || t.good.includes(p?.goodHabit))
+  );
+}

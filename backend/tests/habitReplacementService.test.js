@@ -466,3 +466,23 @@ test('an honest "did not do it" is still failed in good-only mode', async () => 
   assert.equal(stats.lastN[0], 'failed');
   assert.equal(stats.lastN[1], 'unlogged');
 });
+test('a day that did not track the pair habits is unlogged, not a success', async () => {
+  const pair = createPair({ createdAt: new NativeDate('2026-11-12T12:00:00.000Z') });
+
+  setupMocks({
+    pairs: [pair],
+    entries: [
+      // Saved when only reading was tracked: late/exercise are not part of that day.
+      createEntry('2026-11-14', { tracked: { good: ['reading'], bad: [] } }),
+      createEntry('2026-11-13')
+    ]
+  });
+
+  const result = await habitReplacementService.getPairs('user-1', 'Asia/Karachi');
+  const stats = result[0].stats;
+
+  assert.equal(stats.totalEntries, 1);
+  assert.equal(stats.successDays, 1);
+  // Newest first: Nov 15 (no entry), Nov 14 (did not track the pair), Nov 13.
+  assert.deepEqual(stats.lastN.slice(0, 3), ['unlogged', 'unlogged', 'success']);
+});

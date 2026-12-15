@@ -357,6 +357,7 @@ export default function Log() {
         good={good}
         bad={bad}
         customStates={customStates}
+        tracked={tracked}
       />
 
       {/* Five prayers (optional) */}

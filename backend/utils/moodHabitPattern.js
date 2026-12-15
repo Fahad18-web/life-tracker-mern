@@ -18,6 +18,7 @@
 const { addDaysToDateString, isValidDateString } = require('./dateUtils');
 const { getScheduleForDate, isExpectedOnDate, SCHEDULE_TYPES } = require('./habitSchedule');
 const { GOOD_HABITS, BAD_HABITS } = require('./habitCatalog');
+const { resolveTrackedHabits, isTrackedOnEntry } = require('./trackedHabits');
 
 const WINDOW_DAYS = 90;
 const MIN_TOTAL_ENTRIES = 14;
@@ -34,13 +35,15 @@ const isMood = (value) =>
  * @param {string} today YYYY-MM-DD in the user's timezone
  * @param {{schedules?: Object<string, Array>}} [options]
  *   schedules: schedule history per built-in good habit key (optional)
+ *   tracked: the habits the user tracks now ({good, bad}); others are left out
  */
-function buildMoodHabitPattern(entries, today, { schedules = {} } = {}) {
+function buildMoodHabitPattern(entries, today, { schedules = {}, tracked = null } = {}) {
+  const selection = resolveTrackedHabits(tracked);
   const from = addDaysToDateString(today, -(WINDOW_DAYS - 1));
 
   const habits = [
-    ...GOOD_HABITS.map(({ key }) => ({ key, kind: 'good' })),
-    ...BAD_HABITS.map(({ key }) => ({ key, kind: 'bad' }))
+    ...GOOD_HABITS.filter(({ key }) => selection.good.includes(key)).map(({ key }) => ({ key, kind: 'good' })),
+    ...BAD_HABITS.filter(({ key }) => selection.bad.includes(key)).map(({ key }) => ({ key, kind: 'bad' }))
   ];
 
   const stats = new Map(
@@ -62,6 +65,9 @@ function buildMoodHabitPattern(entries, today, { schedules = {} } = {}) {
     for (const { key, kind } of habits) {
       const value = entry[kind] && typeof entry[kind] === 'object' ? entry[kind][key] : undefined;
       if (typeof value !== 'boolean') continue;
+
+      // A day that did not track this habit says nothing about it.
+      if (!isTrackedOnEntry(entry, kind, key)) continue;
 
       // A weekday habit is only compared on the days it was expected.
       const versions = kind === 'good' ? schedules[key] : undefined;

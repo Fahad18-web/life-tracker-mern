@@ -1,9 +1,9 @@
-
 'use strict';
 
 const Entry = require('../models/Entry');
 const WeeklyReview = require('../models/WeeklyReview');
 const AppError = require('../utils/AppError');
+const { isTrackedOnEntry } = require('../utils/trackedHabits');
 const {
   addDaysToDateString,
   getTodayInTimeZone,
@@ -98,14 +98,14 @@ async function buildOverview(userId, weekStart) {
       userId,
       date: { $gte: weekStart, $lte: weekEnd }
     })
-      .select('date netScore mood grade good bad customHabits')
+      .select('date netScore mood grade good bad customHabits tracked')
       .lean(),
 
     Entry.find({
       userId,
       date: { $gte: prevStart, $lte: prevEnd }
     })
-      .select('date netScore mood good bad customHabits')
+      .select('date netScore mood good bad customHabits tracked')
       .lean()
   ]);
 
@@ -122,6 +122,8 @@ async function buildOverview(userId, weekStart) {
       const bad = entry.bad || {};
 
       for (const key of Object.keys(good)) {
+        // A habit the day did not track is not a slot, so it cannot count as missed.
+        if (!isTrackedOnEntry(entry, 'good', key)) continue;
         goodSlots += 1;
 
         if (good[key]) {
@@ -130,6 +132,7 @@ async function buildOverview(userId, weekStart) {
       }
 
       for (const key of Object.keys(bad)) {
+        if (!isTrackedOnEntry(entry, 'bad', key)) continue;
         badSlots += 1;
 
         if (bad[key]) {

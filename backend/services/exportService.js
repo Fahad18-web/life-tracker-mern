@@ -1,6 +1,14 @@
 const Entry = require('../models/Entry');
 const CustomHabit = require('../models/CustomHabit');
 const AppError = require('../utils/AppError');
+const { isTrackedOnEntry } = require('../utils/trackedHabits');
+
+/**
+ * A built-in habit cell for the CSV. A day that did not track the habit is
+ * left empty, so it is not read as "not done".
+ */
+const flag = (entry, kind, flags, key) =>
+  isTrackedOnEntry(entry, kind, key) ? !!flags[key] : '';
 
 /** Hard cap — protects memory/CPU on huge accounts */
 const MAX_ENTRIES = 5000;
@@ -9,7 +17,7 @@ class ExportService {
   async getUserExportData(userId) {
     const [entries, customHabits] = await Promise.all([
       Entry.find({ userId })
-        .select('date good bad customHabits mood notes netScore grade createdAt updatedAt')
+        .select('date good bad customHabits mood notes netScore grade tracked createdAt updatedAt')
         .sort({ date: 1 })
         .limit(MAX_ENTRIES)
         .lean(),
@@ -49,19 +57,19 @@ class ExportService {
         grade: e.grade ?? '',
         mood: e.mood ?? '',
         notes: e.notes ?? '',
-        morning: !!good.morning,
-        exercise: !!good.exercise,
-        reading: !!good.reading,
-        prayer: !!good.prayer,
-        coding: !!good.coding,
-        sleep: !!good.sleep,
-        diet: !!good.diet,
-        hydration: !!good.hydration,
-        social: !!bad.social,
-        procrastination: !!bad.procrastination,
-        junk: !!bad.junk,
-        late: !!bad.late,
-        fajr: !!bad.fajr,
+        morning: flag(e, 'good', good, 'morning'),
+        exercise: flag(e, 'good', good, 'exercise'),
+        reading: flag(e, 'good', good, 'reading'),
+        prayer: flag(e, 'good', good, 'prayer'),
+        coding: flag(e, 'good', good, 'coding'),
+        sleep: flag(e, 'good', good, 'sleep'),
+        diet: flag(e, 'good', good, 'diet'),
+        hydration: flag(e, 'good', good, 'hydration'),
+        social: flag(e, 'bad', bad, 'social'),
+        procrastination: flag(e, 'bad', bad, 'procrastination'),
+        junk: flag(e, 'bad', bad, 'junk'),
+        late: flag(e, 'bad', bad, 'late'),
+        fajr: flag(e, 'bad', bad, 'fajr'),
         customHabits: (e.customHabits || [])
           .map((h) => `${h.name}:${h.completed ? 1 : 0}`)
           .join('|')

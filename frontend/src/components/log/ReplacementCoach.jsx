@@ -9,6 +9,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { fetchPairs } from '../../api/habitReplacementAPI';
+import { visiblePairs } from '../../utils/trackedHabits';
 
 function statusMeta(avoided, done, requireBoth) {
   const success = requireBoth ? avoided && done : done;
@@ -88,8 +89,10 @@ function SidePanel({ variant, label, active, activeText, idleText }) {
   );
 }
 
-export default function ReplacementCoach({ good, bad, customStates }) {
-  const [pairs, setPairs] = useState([]);
+export default function ReplacementCoach({ good, bad, customStates, tracked }) {
+  const [allPairs, setPairs] = useState([]);
+  // Pairs on a built-in habit the user does not track are not shown here.
+  const pairs = visiblePairs(allPairs, tracked);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -110,6 +113,9 @@ export default function ReplacementCoach({ good, bad, customStates }) {
   }, []);
 
   if (!loaded) return null;
+
+  // Pairs exist but none apply to the habits tracked: nothing to coach, no prompt.
+  if (allPairs.length > 0 && pairs.length === 0) return null;
 
   if (pairs.length === 0) {
     return (

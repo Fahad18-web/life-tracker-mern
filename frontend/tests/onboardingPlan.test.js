@@ -178,3 +178,40 @@ test('Onboarding saves null when everything is chosen, and never duplicates cust
 test('Onboarding keeps the saved selection in the user object', () => {
   assert.match(onb, /prefsRes\?\.data\?\.preferences/);
 });
+// ── Stage 3: replacement pairs on the Log page ────────
+import { visiblePairs } from '../src/utils/trackedHabits.js';
+
+test('visiblePairs hides pairs that use an untracked built-in habit', () => {
+  const pairs = [
+    { _id: 1, badHabit: 'social', goodHabit: 'reading' },
+    { _id: 2, badHabit: 'junk', goodHabit: 'reading' },
+    { _id: 3, badHabit: 'social', goodHabit: 'coding' }
+  ];
+  const tracked = { good: ['reading'], bad: ['social'] };
+  assert.deepEqual(visiblePairs(pairs, tracked).map((p) => p._id), [1]);
+});
+
+test('visiblePairs always keeps custom habit sides', () => {
+  const pairs = [
+    { _id: 1, badHabit: 'abc', isCustomBad: true, goodHabit: 'reading' },
+    { _id: 2, badHabit: 'social', goodHabit: 'xyz', isCustomGood: true },
+    { _id: 3, badHabit: 'a', isCustomBad: true, goodHabit: 'b', isCustomGood: true }
+  ];
+  const tracked = { good: ['reading'], bad: ['social'] };
+  assert.deepEqual(visiblePairs(pairs, tracked).map((p) => p._id), [1, 2, 3]);
+  assert.deepEqual(visiblePairs(pairs, { good: [], bad: [] }).map((p) => p._id), [3]);
+});
+
+test('visiblePairs shows everything without a selection and tolerates bad input', () => {
+  const pairs = [{ _id: 1, badHabit: 'junk', goodHabit: 'diet' }];
+  assert.equal(visiblePairs(pairs, null).length, 1);
+  assert.deepEqual(visiblePairs(undefined, null), []);
+  assert.deepEqual(visiblePairs([null], null), []);
+});
+
+test('ReplacementCoach filters pairs by what is tracked and Log passes the selection', () => {
+  const coach = readFileSync(new URL('../src/components/log/ReplacementCoach.jsx', import.meta.url), 'utf8');
+  assert.match(coach, /visiblePairs\(allPairs, tracked\)/);
+  assert.match(coach, /allPairs\.length > 0 && pairs\.length === 0\) return null/);
+  assert.match(log, /tracked=\{tracked\}/);
+});

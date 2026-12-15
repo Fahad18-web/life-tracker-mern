@@ -4,6 +4,7 @@ const HabitReplacement = require('../models/HabitReplacement');
 const Entry = require('../models/Entry');
 const AppError = require('../utils/AppError');
 const { normalizePlan, readPlan } = require('../utils/replacementPlan');
+const { isTrackedOnEntry } = require('../utils/trackedHabits');
 
 const {
   addDaysToDateString,
@@ -28,6 +29,11 @@ const badAvoided = (entry, habitKey, isCustom) => {
     return null;
   }
 
+  // A day that did not track this habit is not a clean day.
+  if (!isTrackedOnEntry(entry, 'bad', habitKey)) {
+    return null;
+  }
+
   return !entry.bad[habitKey];
 };
 
@@ -41,6 +47,10 @@ const goodDone = (entry, habitKey, isCustom) => {
   }
 
   if (!entry.good || entry.good[habitKey] === undefined) {
+    return null;
+  }
+
+  if (!isTrackedOnEntry(entry, 'good', habitKey)) {
     return null;
   }
 
