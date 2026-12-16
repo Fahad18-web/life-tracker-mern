@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Leaf } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Divider } from '@astryxdesign/core/Divider';
 import Seo from '../../components/seo/Seo';
 import { forgotPassword } from '../../api/authAPI';
 
@@ -28,16 +32,13 @@ export default function ForgotPassword() {
     }
   };
 
-  const inputClass =
-    'w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20';
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
       <Seo title="Forgot password" path="/forgot-password" noIndex />
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-            <Leaf className="h-6 w-6" />
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]">
+            <Leaf className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="font-display text-2xl font-semibold text-[var(--color-text)]">
             Forgot password
@@ -47,42 +48,48 @@ export default function ForgotPassword() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+        <Card padding={6}>
           {sent ? (
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              Check your inbox (and spam). The link expires in 1 hour.
-            </p>
+            <Banner
+              status="success"
+              title="Check your inbox"
+              description="Check your inbox (and spam). The link expires in 1 hour."
+            />
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="forgot-email" className="mb-1.5 block text-sm font-medium text-[var(--color-text-secondary)]">
-                  Email
-                </label>
-                <input
-                  id="forgot-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <button
+              <TextInput
+                id="forgot-email"
+                htmlName="email"
+                type="email"
+                label="Email"
+                isRequired
+                size="lg"
+                width="100%"
+                autoComplete="email"
+                value={email}
+                onChange={setEmail}
+              />
+              <Divider />
+              <Button
                 type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-[var(--color-brand-600)] py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brand-500)] disabled:opacity-50"
-              >
-                {loading ? 'Sending…' : 'Send reset link'}
-              </button>
+                label={loading ? 'Sending…' : 'Send reset link'}
+                variant="primary"
+                size="lg"
+                width="100%"
+                isLoading={loading}
+                isDisabled={loading}
+              />
             </form>
           )}
-        </div>
+        </Card>
 
         <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
-          <Link to="/login" className="text-[var(--color-brand-400)] hover:underline">
-            Back to sign in
-          </Link>
+          <Button
+            href="/login"
+            label="Back to sign in"
+            variant="ghost"
+            size="sm"
+          />
         </p>
       </div>
     </div>

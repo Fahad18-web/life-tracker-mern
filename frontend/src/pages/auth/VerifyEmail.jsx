@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Leaf, CheckCircle2, XCircle } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { verifyEmail } from '../../api/authAPI';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -48,42 +53,52 @@ export default function VerifyEmail() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center shadow-sm">
-        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-          <Leaf className="h-6 w-6" />
+      <Card padding={6} width="100%" maxWidth={448} className="text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]">
+          <Leaf className="h-6 w-6" aria-hidden="true" />
         </div>
 
         {status === 'loading' && (
-          <p className="text-sm text-[var(--color-text-secondary)]">Verifying your email…</p>
+          <div className="flex flex-col items-center gap-3">
+            <Spinner size="md" label="Verifying your email" />
+            <p className="text-sm text-[var(--color-text-muted)]">
+              Verifying your email…
+            </p>
+          </div>
         )}
 
         {status === 'ok' && (
           <>
-            <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-[var(--color-success)]" />
+            <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-[var(--color-success)]" aria-hidden="true" />
+            <Badge variant="success" label="Verified" />
             <h1 className="font-display text-xl font-semibold text-[var(--color-text)]">
               Email verified
             </h1>
-            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{message}</p>
+            <p className="mt-2 text-sm text-[var(--color-text-muted)]">{message}</p>
             <p className="mt-4 text-xs text-[var(--color-text-muted)]">Redirecting to dashboard…</p>
           </>
         )}
 
         {status === 'error' && (
           <>
-            <XCircle className="mx-auto mb-3 h-10 w-10 text-[var(--color-danger)]" />
-            <h1 className="font-display text-xl font-semibold text-[var(--color-text)]">
-              Verification failed
-            </h1>
-            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{message}</p>
-            <Link
-              to="/login"
-              className="mt-6 inline-flex text-sm font-medium text-[var(--color-brand-400)] no-underline"
-            >
-              Back to sign in
-            </Link>
+            <XCircle className="mx-auto mb-3 h-10 w-10 text-[var(--color-danger)]" aria-hidden="true" />
+            <Banner
+              status="error"
+              role="alert"
+              title="Verification failed"
+              description={message}
+            />
+            <Button
+              href="/login"
+              label="Back to sign in"
+              variant="secondary"
+              size="md"
+              width="100%"
+              className="mt-5"
+            />
           </>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

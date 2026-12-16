@@ -3,6 +3,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import {
   fetchWeeklyReview,
   saveWeeklyReview
@@ -182,20 +189,29 @@ export default function WeeklyReview() {
   };
 
   if (loading && !weekStart) {
-    return <div className="page-loader">Loading weekly review…</div>;
+    return (
+      <div className="page-loader">
+        <Spinner size="md" label="Loading weekly review" />
+      </div>
+    );
   }
 
   if (error && !overview) {
     return (
-      <div className="space-y-4">
-        <p className="text-sm text-[var(--color-danger)]">{error}</p>
-        <button
-          type="button"
-          onClick={() => load(weekStart)}
-          className="text-sm font-semibold text-[var(--color-brand-400)]"
-        >
-          Retry
-        </button>
+      <div className="min-w-0">
+        <Banner
+          status="error"
+          role="alert"
+          title={error}
+          endContent={
+            <Button
+              label="Retry"
+              variant="secondary"
+              size="sm"
+              onClick={() => load(weekStart)}
+            />
+          }
+        />
       </div>
     );
   }
@@ -204,26 +220,24 @@ export default function WeeklyReview() {
   const comparison = o.comparison;
 
   return (
-    <div className="space-y-8 pb-10">
-      <header className="border-b border-[var(--color-border)] pb-6">
+    <div className="min-w-0 space-y-6 pb-10">
+      <header className="space-y-4">
         <Link
           to="/dashboard"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-secondary)] no-underline hover:text-[var(--color-brand-400)]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Dashboard
         </Link>
 
-        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-400)]">
-          Weekly review
-        </p>
-
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-400)]">
+              Weekly review
+            </p>
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--color-text)] sm:text-3xl">
               Reflect on your week
             </h1>
-
             {weekStart && weekEnd && weekMeta && (
               <div className="mt-2 space-y-1">
                 <p className="text-sm font-semibold text-[var(--color-text)]">
@@ -240,86 +254,85 @@ export default function WeeklyReview() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
+            <IconButton
+              label="Previous week"
+              variant="secondary"
+              size="sm"
+              icon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
               onClick={() => shiftWeek(-1)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] text-[var(--color-text)]"
-              aria-label="Previous week"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
+            />
+            <Button
+              label="This week"
+              variant="secondary"
+              size="sm"
               onClick={() => load(null)}
-              className="rounded-[var(--radius-control)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)]"
-            >
-              This week
-            </button>
-
-            <button
-              type="button"
+            />
+            <IconButton
+              label="Next week"
+              variant="secondary"
+              size="sm"
+              icon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
               onClick={() => shiftWeek(1)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] text-[var(--color-text)]"
-              aria-label="Next week"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+            />
           </div>
         </div>
 
-        <p className="mt-3 text-xs text-[var(--color-text-muted)]">
-          Status:{' '}
-          <span className="font-semibold text-[var(--color-text-secondary)]">
-            {form.status === 'completed' ? 'Completed' : 'Draft'}
-          </span>
-        </p>
+        <Badge
+          variant={form.status === 'completed' ? 'success' : 'neutral'}
+          label={form.status === 'completed' ? 'Completed' : 'Draft'}
+        />
       </header>
 
-      <section>
-        <h2 className="text-sm font-semibold text-[var(--color-text)]">
-          Week overview
-        </h2>
-        <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-          From your habit logs — not a separate score engine
-        </p>
+      {error && (
+        <Banner
+          status="error"
+          role="alert"
+          title={error}
+          description="Your reflection remains available; try loading this week again."
+          endContent={
+            <Button
+              label="Retry"
+              variant="secondary"
+              size="sm"
+              onClick={() => load(weekStart)}
+            />
+          }
+        />
+      )}
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-            <p className="text-[11px] text-[var(--color-text-muted)]">Days logged</p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[var(--color-text)]">
-              {o.daysLogged ?? 0}
-              <span className="text-sm font-normal text-[var(--color-text-muted)]">
-                /7
-              </span>
-            </p>
-          </div>
+      <Card padding={5}>
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-[var(--color-text)]">
+            Week overview
+          </h2>
+          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+            From your habit logs — not a separate score engine
+          </p>
+        </div>
+        <Divider className="mb-4" />
 
-          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-            <p className="text-[11px] text-[var(--color-text-muted)]">Consistency</p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[var(--color-text)]">
-              {o.consistencyPct ?? 0}%
-            </p>
-          </div>
-
-          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-            <p className="text-[11px] text-[var(--color-text-muted)]">Avg score</p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[var(--color-text)]">
-              {o.avgScore ?? '—'}
-            </p>
-          </div>
-
-          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-            <p className="text-[11px] text-[var(--color-text-muted)]">
-              Good habits done
-            </p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[var(--color-text)]">
-              {o.goodCompleted ?? 0}
-            </p>
-          </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: 'Days logged', value: o.daysLogged ?? 0, suffix: '/7' },
+            { label: 'Consistency', value: `${o.consistencyPct ?? 0}%` },
+            { label: 'Avg score', value: o.avgScore ?? '—' },
+            { label: 'Good habits done', value: o.goodCompleted ?? 0 }
+          ].map((stat) => (
+            <Card key={stat.label} variant="muted" padding={4}>
+              <p className="text-xs text-[var(--color-text-muted)]">{stat.label}</p>
+              <p className="mt-1 font-display text-2xl font-semibold text-[var(--color-text)]">
+                {stat.value}
+                {stat.suffix && (
+                  <span className="text-sm font-normal text-[var(--color-text-muted)]">
+                    {stat.suffix}
+                  </span>
+                )}
+              </p>
+            </Card>
+          ))}
         </div>
 
-        <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
+        <p className="mt-4 text-xs leading-relaxed text-[var(--color-text-secondary)]">
           Hard moments marked: {o.badMarked ?? 0}
           {o.goodCompletionPct != null
             ? ` · Good completion ${o.goodCompletionPct}%`
@@ -330,17 +343,15 @@ export default function WeeklyReview() {
         </p>
 
         {o.daily?.length > 0 && (
-          <div className="mt-4 grid grid-cols-7 gap-1.5">
+          <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2">
             {o.daily.map((day) => (
-              <div
+              <Card
                 key={day.date}
-                className={`rounded-[var(--radius-control)] border px-1 py-2 text-center ${
-                  day.logged
-                    ? 'border-[var(--color-border)] bg-[var(--color-surface)]'
-                    : 'border-dashed border-[var(--color-border)] opacity-60'
-                }`}
+                variant={day.logged ? 'default' : 'muted'}
+                padding={2}
+                className="text-center"
               >
-                <p className="text-[9px] uppercase text-[var(--color-text-muted)]">
+                <p className="text-[9px] uppercase text-[var(--color-text-muted)] sm:text-[11px]">
                   {new Date(`${day.date}T12:00:00.000Z`).toLocaleDateString(
                     'en',
                     WEEKDAY_FORMAT_OPTIONS
@@ -349,26 +360,29 @@ export default function WeeklyReview() {
                 <p className="mt-1 text-xs font-semibold text-[var(--color-text)]">
                   {day.netScore ?? '—'}
                 </p>
-              </div>
+              </Card>
             ))}
           </div>
         )}
-      </section>
+      </Card>
 
-      <section className="border-t border-[var(--color-border)] pt-8">
-        <h2 className="text-sm font-semibold text-[var(--color-text)]">
-          Reflection
-        </h2>
-        <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-          Draft can be partial. All four answers are required to mark complete.
-        </p>
+      <Card padding={5}>
+        <div>
+          <h2 className="text-base font-semibold text-[var(--color-text)]">
+            Reflection
+          </h2>
+          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+            Draft can be partial. All four answers are required to mark complete.
+          </p>
+        </div>
+        <Divider className="mb-5 mt-4" />
 
-        <div className="mt-6 space-y-5">
+        <div className="space-y-5">
           {PROMPTS.map(({ key, label, placeholder }) => (
             <div key={key}>
               <label
                 htmlFor={`review-${key}`}
-                className="mb-1.5 block text-sm font-medium text-[var(--color-text-secondary)]"
+                className="mb-1.5 block text-sm font-medium text-[var(--color-text)]"
               >
                 {label}
                 <span className="text-[var(--color-danger)]"> *</span>
@@ -390,31 +404,30 @@ export default function WeeklyReview() {
         </div>
 
         {!fieldsComplete && (
-          <p className="mt-3 text-xs text-[var(--color-text-muted)]">
+          <p className="mt-4 text-xs text-[var(--color-text-muted)]">
             Fill all four fields to enable Mark completed.
           </p>
         )}
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <button
-            type="button"
-            disabled={saving}
+          <Button
+            label={saving ? 'Saving…' : 'Save draft'}
+            variant="secondary"
+            size="md"
+            isLoading={saving}
+            isDisabled={saving}
             onClick={() => handleSave('draft')}
-            className="rounded-[var(--radius-control)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] disabled:opacity-50"
-          >
-            {saving ? 'Saving…' : 'Save draft'}
-          </button>
-
-          <button
-            type="button"
-            disabled={saving || !fieldsComplete}
+          />
+          <Button
+            label={saving ? 'Saving…' : 'Mark completed'}
+            variant="primary"
+            size="md"
+            isLoading={saving}
+            isDisabled={saving || !fieldsComplete}
             onClick={() => handleSave('completed')}
-            className="rounded-[var(--radius-control)] bg-[var(--color-brand-600)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brand-500)] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {saving ? 'Saving…' : 'Mark completed'}
-          </button>
+          />
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

@@ -8,8 +8,16 @@ import {
   Ban,
   CheckCircle2,
   Sparkles,
-  Route
+  Route,
+  Pencil
 } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import {
   fetchPairs,
   createPair,
@@ -245,14 +253,18 @@ export default function HabitReplacementPage() {
       });
 
   if (loading) {
-    return <div className="page-loader">Loading replacement map…</div>;
+    return (
+      <div className="page-loader">
+        <Spinner size="md" label="Loading replacement map" />
+      </div>
+    );
   }
 
   const selectClass =
     'w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20';
 
   return (
-    <div className="space-y-[var(--space-section)] pb-8">
+    <div className="min-w-0 space-y-[var(--space-section)] pb-8">
       <div>
         <div className="mb-1 inline-flex items-center gap-2 text-[var(--color-brand-400)]">
           <RefreshCw className="h-4 w-4" aria-hidden />
@@ -271,7 +283,7 @@ export default function HabitReplacementPage() {
 
       {pairs.length > 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="lt-card p-4">
+          <Card padding={4}>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Active pairs
             </p>
@@ -279,8 +291,8 @@ export default function HabitReplacementPage() {
               {pairs.length}
             </p>
             <p className="text-xs text-[var(--color-text-secondary)]">of 8 max</p>
-          </div>
-          <div className="lt-card p-4">
+          </Card>
+          <Card padding={4}>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Avg success
             </p>
@@ -290,8 +302,8 @@ export default function HabitReplacementPage() {
             >
               {avgSuccess == null ? '—' : `${avgSuccess}%`}
             </p>
-          </div>
-          <div className="lt-card p-4">
+          </Card>
+          <Card padding={4}>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Best pair
             </p>
@@ -305,13 +317,13 @@ export default function HabitReplacementPage() {
                 ? `${bestPair.stats.successRate}% · ${bestPair.stats.progressLabel || ''}`
                 : bestPair?.stats?.progressLabel || ''}
             </p>
-          </div>
+          </Card>
         </div>
       )}
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-[1fr_1.35fr]">
         {/* Create form */}
-        <section className="lt-card h-fit">
+        <Card padding={5} className="h-fit">
           <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
             <Plus className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden />
             New replacement pair
@@ -319,6 +331,8 @@ export default function HabitReplacementPage() {
           <p className="mb-4 text-xs text-[var(--color-text-secondary)]">
             Avoid one · do the other · track the window
           </p>
+
+          <Divider className="mb-4" />
 
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
@@ -429,23 +443,26 @@ export default function HabitReplacementPage() {
               </span>
             </label>
 
-            <button
+            <Button
               type="submit"
-              disabled={saving || pairs.length >= 8}
-              className="w-full rounded-[var(--radius-control)] bg-[var(--color-brand-600)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brand-500)] disabled:opacity-50"
-            >
-              {saving ? 'Adding…' : 'Add pair'}
-            </button>
+              label={saving ? 'Adding…' : 'Add pair'}
+              variant="primary"
+              size="md"
+              width="100%"
+              icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+              isLoading={saving}
+              isDisabled={saving || pairs.length >= 8}
+            />
             <p className="text-right text-xs text-[var(--color-text-muted)]">
               {pairs.length}/8 pairs
             </p>
           </form>
-        </section>
+        </Card>
 
         {/* List */}
         <section className="min-w-0 space-y-3">
           {pairs.length === 0 ? (
-            <div className="lt-card-muted flex min-h-[220px] flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+            <Card variant="muted" padding={8} className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-center">
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-brand-600)]/12 text-[var(--color-brand-400)]">
                 <Sparkles className="h-6 w-6" aria-hidden />
               </span>
@@ -458,7 +475,7 @@ export default function HabitReplacementPage() {
                   here.
                 </p>
               </div>
-            </div>
+            </Card>
           ) : (
             pairs.map((pair) => {
               const rate = pair.stats?.successRate;
@@ -467,50 +484,49 @@ export default function HabitReplacementPage() {
               const busy = rulesSavingId === pair._id;
 
               return (
-                <article
+                <Card
                   key={pair._id}
-                  className="lt-card space-y-3 p-4"
+                  padding={4}
+                  className="space-y-3"
                 >
                   <div className="flex flex-wrap items-start gap-2">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--color-danger)]/25 bg-[var(--color-danger)]/8 px-2.5 py-1.5 text-sm font-medium text-[var(--color-danger)]">
-                        <Ban className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                        {pair.badHabitLabel}
-                      </span>
+                      <Badge
+                        variant="error"
+                        icon={<Ban className="h-3.5 w-3.5" aria-hidden="true" />}
+                        label={pair.badHabitLabel}
+                      />
                       <ArrowRight
                         className="h-4 w-4 shrink-0 text-[var(--color-brand-400)]"
                         aria-hidden
                       />
-                      <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--color-success)]/25 bg-[var(--color-success)]/8 px-2.5 py-1.5 text-sm font-medium text-[var(--color-success)]">
-                        <CheckCircle2
-                          className="h-3.5 w-3.5 shrink-0"
-                          aria-hidden
-                        />
-                        {pair.goodHabitLabel}
-                      </span>
+                      <Badge
+                        variant="success"
+                        icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                        label={pair.goodHabitLabel}
+                      />
                     </div>
-                    <button
-                      type="button"
+                    <IconButton
+                      label={`Delete ${pair.badHabitLabel} replacement pair`}
+                      variant="destructive"
+                      size="sm"
+                      icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+                      isDisabled={deleteId === pair._id}
                       onClick={() => handleDelete(pair._id)}
-                      disabled={deleteId === pair._id}
-                      className="rounded-lg p-1.5 text-[var(--color-text-muted)] hover:bg-[var(--color-danger)]/10 hover:text-[var(--color-danger)]"
-                      aria-label="Delete pair"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    />
                   </div>
 
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-[var(--color-text-muted)]">
                       Progress
                     </span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--color-bg)]">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: `${displayRate}%`,
-                          background: rateColor(rate)
-                        }}
+                    <div className="min-w-0 flex-1">
+                      <ProgressBar
+                        value={Math.min(100, Math.max(0, displayRate))}
+                        max={100}
+                        label={`${pair.badHabitLabel} replacement success rate`}
+                        isLabelHidden
+                        variant={rate == null ? 'neutral' : rate >= 70 ? 'success' : rate >= 45 ? 'warning' : 'error'}
                       />
                     </div>
                     <span
@@ -526,7 +542,7 @@ export default function HabitReplacementPage() {
                     </p>
                   )}
 
-                  <div className="rounded-xl bg-[var(--color-bg)]/50 p-3">
+                  <Card variant="muted" padding={3}>
                     {editingPlanId === pair._id ? (
                       <div className="space-y-3">
                         <ReplacementPlanFields
@@ -539,31 +555,30 @@ export default function HabitReplacementPage() {
                           disabled={planSavingId === pair._id}
                         />
                         <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
+                          <Button
+                            label={planSavingId === pair._id ? 'Saving…' : 'Save plan'}
+                            variant="primary"
+                            size="sm"
+                            isLoading={planSavingId === pair._id}
+                            isDisabled={planSavingId === pair._id || !planChanged(pair, planDraft)}
                             onClick={() => savePlan(pair, planDraft)}
-                            disabled={planSavingId === pair._id || !planChanged(pair, planDraft)}
-                            className="rounded-[var(--radius-control)] bg-[var(--color-brand-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-brand-500)] disabled:opacity-50"
-                          >
-                            {planSavingId === pair._id ? 'Saving…' : 'Save plan'}
-                          </button>
-                          <button
-                            type="button"
+                          />
+                          <Button
+                            label="Cancel"
+                            variant="secondary"
+                            size="sm"
+                            isDisabled={planSavingId === pair._id}
                             onClick={() => setEditingPlanId(null)}
-                            disabled={planSavingId === pair._id}
-                            className="rounded-[var(--radius-control)] border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
-                          >
-                            Cancel
-                          </button>
+                          />
                           {describePlan(pair) && (
-                            <button
-                              type="button"
+                            <Button
+                              label="Remove plan"
+                              variant="destructive"
+                              size="sm"
+                              isDisabled={planSavingId === pair._id}
                               onClick={() => savePlan(pair, { cue: '', action: '' })}
-                              disabled={planSavingId === pair._id}
-                              className="ml-auto rounded-[var(--radius-control)] px-3 py-1.5 text-xs text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10"
-                            >
-                              Remove plan
-                            </button>
+                              className="sm:ml-auto"
+                            />
                           )}
                         </div>
                       </div>
@@ -580,18 +595,19 @@ export default function HabitReplacementPage() {
                             </span>
                           )}
                         </p>
-                        <button
-                          type="button"
+                        <Button
+                          label={describePlan(pair) ? 'Edit' : 'Add plan'}
+                          variant="secondary"
+                          size="sm"
+                          icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
                           onClick={() => startPlanEdit(pair)}
-                          className="shrink-0 text-xs font-medium text-[var(--color-brand-400)] hover:underline"
-                        >
-                          {describePlan(pair) ? 'Edit' : 'Add plan'}
-                        </button>
+                        />
                       </div>
                     )}
-                  </div>
+                  </Card>
 
-                  <div className="flex flex-wrap items-center gap-3 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-text-secondary)]">
+                  <Divider />
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-text-secondary)]">
                     <label className="flex items-center gap-1.5">
                       <span>Window</span>
                       <select
@@ -654,7 +670,7 @@ export default function HabitReplacementPage() {
                       )}
                     </div>
                   </div>
-                </article>
+                </Card>
               );
             })
           )}
