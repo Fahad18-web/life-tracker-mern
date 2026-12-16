@@ -1,4 +1,6 @@
 const pushService = require('../services/pushService');
+const quickLogService = require('../services/quickLogService');
+const AppError = require('../utils/AppError');
 const { success } = require('../utils/apiResponse');
 
 const getVapidPublic = async (req, res, next) => {
@@ -50,4 +52,20 @@ const sendTest = async (req, res, next) => {
   }
 };
 
-module.exports = { getVapidPublic, subscribe, unsubscribe, sendTest };
+// Called by the service worker when a notification button is tapped. There is
+// no login here: the signed token in the body is the credential.
+const quickLog = async (req, res, next) => {
+  try {
+    const token = req.body?.token;
+    if (typeof token !== 'string' || !token) {
+      throw new AppError('A quick-log token is required.', 400);
+    }
+
+    const result = await quickLogService.redeem(token);
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getVapidPublic, subscribe, unsubscribe, sendTest, quickLog };

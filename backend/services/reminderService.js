@@ -8,6 +8,7 @@ const ReminderDelivery = require('../models/ReminderDelivery');
 
 const { sendDailyReminderEmail } = require('./emailService');
 const pushService = require('./pushService');
+const quickLogService = require('./quickLogService');
 
 const {
   addDaysToDateString,
@@ -295,7 +296,7 @@ async function resolveReminderVariant(userId, localDate) {
   return 'comeback';
 }
 
-function pushPayload(variant, logUrl) {
+function pushPayload(variant, logUrl, extras = null) {
   const map = {
     default: {
       title: 'Log today',
@@ -321,7 +322,9 @@ function pushPayload(variant, logUrl) {
     title,
     body,
     url: logUrl,
-    variant
+    variant,
+    // Quick-log buttons, only when there is something to offer.
+    ...(extras || {})
   };
 }
 
@@ -480,9 +483,17 @@ async function deliverPush({
   result.pushAttempted++;
 
   try {
+    // Buttons are a bonus. If they cannot be built the reminder still goes out.
+    let extras = null;
+    try {
+      extras = quickLogService.buildPushExtras({ user, entry: null, date: localDate });
+    } catch {
+      extras = null;
+    }
+
     const delivery = await pushService.sendToUser(
       user._id,
-      pushPayload(variant, logUrl)
+      pushPayload(variant, logUrl, extras)
     );
 
     if (delivery?.sent) {

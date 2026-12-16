@@ -80,6 +80,8 @@ class EntriesService {
       entry.mood = mood;
       entry.notes = notes || '';
       entry.customHabits = customHabits;
+      // A full log replaces whatever a notification button saved.
+      entry.quickLog = undefined;
       // Today follows the current selection; a past day keeps the one it was
       // saved with, so its score never changes behind the user's back.
       if (date === today) entry.tracked = selection || undefined;

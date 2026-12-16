@@ -397,7 +397,7 @@ class AnalyticsService {
         userId,
         date: { $gte: yearFromStr, $lte: today }
       })
-        .select('date netScore mood grade good bad customHabits prayers ramadan tracked')
+        .select('date netScore mood grade good bad customHabits prayers ramadan tracked quickLog')
         .sort({ date: 1 })
         .lean(),
       this._loadSchedules(userId)
@@ -407,14 +407,19 @@ class AnalyticsService {
       (entry) => entry.date >= weekFromStr && entry.date <= today
     );
 
+    // A day that only holds notification ticks has a placeholder mood and a
+    // partial score, so it stays out of the score records and the weekday and
+    // mood patterns. It is still a logged day, and its habit ticks still count.
+    const fullEntries = entries.filter((entry) => !entry.quickLog);
+
     return {
       insight: this._buildWeeklyInsight(weekEntries, schedules.tracked),
       records: this._buildRecords(entries, schedules.tracked),
       personalFocus: this._buildPersonalFocus(weekEntries, schedules.tracked),
       // Additive: average score per weekday over the last 90 days.
-      weekdayPattern: buildWeekdayPattern(entries, today),
+      weekdayPattern: buildWeekdayPattern(fullEntries, today),
       // Additive: mood on days a habit was done versus not done (90 days).
-      moodHabitPattern: buildMoodHabitPattern(entries, today, {
+      moodHabitPattern: buildMoodHabitPattern(fullEntries, today, {
         schedules: schedules.builtin,
         tracked: schedules.tracked
       }),
@@ -968,13 +973,16 @@ class AnalyticsService {
     for (const entry of entries) {
       const score = entry.netScore ?? null;
 
-      if (score != null && (bestScore == null || score > bestScore)) {
-        bestScore = score;
-        bestScoreDate = entry.date;
-      }
+      // A notification-only day has a partial score, so it is not a record.
+      if (!entry.quickLog) {
+        if (score != null && (bestScore == null || score > bestScore)) {
+          bestScore = score;
+          bestScoreDate = entry.date;
+        }
 
-      if (entry.grade === 'A' && !firstAGradeDate) {
-        firstAGradeDate = entry.date;
+        if (entry.grade === 'A' && !firstAGradeDate) {
+          firstAGradeDate = entry.date;
+        }
       }
 
       let goodCount = 0;

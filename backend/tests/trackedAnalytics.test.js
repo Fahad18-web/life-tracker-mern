@@ -300,3 +300,31 @@ test('a bad habit leads the focus only when it showed up at least as often as th
   const b = await analyticsService.getInsights('u1', 'Asia/Karachi');
   assert.equal(b.personalFocus.type, 'reduce_bad');
 });
+// ── notification quick-log entries ────────────────────
+test('a quick-log day is not a score record, but it is a logged day', async () => {
+  withSelection({ good: ['reading', 'morning'], bad: [] });
+  const quick = day('2026-11-14', ['reading'], [], { quickLog: true, mood: 3, netScore: 100, grade: 'A', tracked: { good: ['reading'], bad: [] } });
+  const full = day('2026-11-13', ['reading', 'morning'], [], { netScore: 80, grade: 'B' });
+  Entry.find = () => query([full, quick]);
+
+  const r = await analyticsService.getInsights('u1', 'Asia/Karachi');
+
+  assert.equal(r.records.bestScore, 80);
+  assert.equal(r.records.bestScoreDate, '2026-11-13');
+  assert.equal(r.records.firstAGradeDate, null);
+  assert.equal(r.records.totalEntries, 2);
+  assert.equal(r.records.longestStreak, 2);
+});
+
+test('a quick-log day stays out of the weekday pattern and its ticks still count for the week', async () => {
+  withSelection({ good: ['reading', 'morning'], bad: [] });
+  const quick = day('2026-11-14', ['reading'], [], { quickLog: true, mood: 3, netScore: 100, tracked: { good: ['reading'], bad: [] } });
+  const full = day('2026-11-13', ['reading', 'morning'], [], { netScore: 80 });
+  Entry.find = () => query([full, quick]);
+
+  const r = await analyticsService.getInsights('u1', 'Asia/Karachi');
+
+  assert.equal(r.weekdayPattern.days.reduce((n, d) => n + d.entries, 0), 1);
+  assert.equal(r.personalFocus.habitKey, 'morning');
+  assert.match(r.personalFocus.message, /1\/1 day/);
+});

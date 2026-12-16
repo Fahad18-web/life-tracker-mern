@@ -26,6 +26,18 @@ const authLimiter = rateLimit({
   legacyHeaders: false
 });
 
+// Notification buttons need no login, so this endpoint is limited per IP.
+const quickLogLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: {
+    success: false,
+    message: 'Too many quick-log requests, please try again later.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
 const securityMiddleware = [
   helmet({
     contentSecurityPolicy: false, // API hai, CSP frontend pe handle hoga
@@ -38,5 +50,6 @@ const securityMiddleware = [
 module.exports = {
   securityMiddleware,
   authLimiter,
-  generalLimiter
+  generalLimiter,
+  quickLogLimiter
 };

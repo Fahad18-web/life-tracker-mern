@@ -56,6 +56,9 @@ const EntrySchema = new mongoose.Schema({
     ),
     default: undefined
   },
+  // True while the day only holds ticks made from a notification button. The
+  // mood is a neutral placeholder then. Saving the full log clears it.
+  quickLog: { type: Boolean },
   mood:     { type: Number, min: 1, max: 5, required: true },
   notes:    { type: String, trim: true, maxlength: 1000, default: '' },
   netScore: { type: Number },
