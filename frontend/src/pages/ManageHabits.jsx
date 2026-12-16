@@ -14,6 +14,7 @@ import { useCustomHabits } from '../hooks/useCustomHabits';
 import { useHabitSchedules } from '../hooks/useHabitSchedules';
 import { useNotification } from '../contexts/NotificationContext';
 import ScheduleEditor from '../components/ScheduleEditor';
+import TrackedHabitsCard from '../components/TrackedHabitsCard';
 import HabitScheduleRow from '../components/HabitScheduleRow';
 import { GOOD_HABITS } from '../utils/habitCatalog';
 import {
@@ -95,7 +96,7 @@ export default function ManageHabits() {
           Add up to 10 custom habits and set your daily reminder.
         </p>
       </div>
-
+      <TrackedHabitsCard customGoodCount={goodHabits.length} />
       {/* Habit Overview */}
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
@@ -151,11 +152,10 @@ export default function ManageHabits() {
                 <button
                   type="button"
                   onClick={() => setForm({ ...form, type: 'good' })}
-                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
-                    form.type === 'good'
+                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${form.type === 'good'
                       ? 'border-[var(--color-success)]/40 bg-[var(--color-success)]/10 text-[var(--color-success)]'
                       : 'border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:border-[var(--color-success)]/40'
-                  }`}
+                    }`}
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   Good Habit
@@ -164,11 +164,10 @@ export default function ManageHabits() {
                 <button
                   type="button"
                   onClick={() => setForm({ ...form, type: 'bad' })}
-                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
-                    form.type === 'bad'
+                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${form.type === 'bad'
                       ? 'border-[var(--color-danger)]/40 bg-[var(--color-danger)]/10 text-[var(--color-danger)]'
                       : 'border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:border-[var(--color-danger)]/40'
-                  }`}
+                    }`}
                 >
                   <AlertCircle className="h-4 w-4" />
                   Bad Habit
@@ -204,11 +203,10 @@ export default function ManageHabits() {
                       key={em}
                       type="button"
                       onClick={() => setForm({ ...form, emoji: em })}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg border text-base transition ${
-                        form.emoji === em
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg border text-base transition ${form.emoji === em
                           ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)]/10'
                           : 'border-transparent hover:border-[var(--color-border)] hover:bg-[var(--color-surface)]'
-                      }`}
+                        }`}
                     >
                       {em}
                     </button>

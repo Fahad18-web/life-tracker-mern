@@ -50,3 +50,28 @@ export function visiblePairs(pairs, tracked) {
       (p?.isCustomGood || t.good.includes(p?.goodHabit))
   );
 }
+const sameList = (a, b) => a.length === b.length && a.every((k, i) => k === b[i]);
+
+/** True when the chosen habits differ from what is saved (so Save is needed). */
+export function selectionChanged(stored, goodChosen, badChosen) {
+  const current = resolveTracked(stored);
+  const good = GOOD_KEYS.filter((key) => goodChosen.includes(key));
+  const bad = BAD_KEYS.filter((key) => badChosen.includes(key));
+  return !sameList(current.good, good) || !sameList(current.bad, bad);
+}
+
+/**
+ * The user object after saving a selection. Prefers what the server returned;
+ * if it returned nothing usable, falls back to the selection that was sent.
+ * A null selection (track everything) is stored as null.
+ */
+export function userWithSelection(user, selection, serverPreferences) {
+  const saved =
+    serverPreferences && typeof serverPreferences === 'object' && 'trackedHabits' in serverPreferences
+      ? serverPreferences.trackedHabits
+      : selection;
+  return {
+    ...user,
+    preferences: { ...(user?.preferences || {}), trackedHabits: saved ?? null }
+  };
+}
