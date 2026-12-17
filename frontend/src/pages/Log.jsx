@@ -16,11 +16,23 @@ import {
   AlarmClock,
   Mosque,
   NotebookPen,
-  Check
+  Check,
+  Sparkles,
+  AlertTriangle,
+  Frown,
+  Meh,
+  Smile,
+  Laugh
 } from 'lucide-react';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { Divider } from '@astryxdesign/core/Divider';
+import { Switch } from '@astryxdesign/core/Switch';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { fetchEntryDate, saveEntry } from '../api/entriesAPI';
 import { fetchCustomHabits } from '../api/customHabitsAPI';
 import { fetchHabitSchedules } from '../api/habitSchedulesAPI';
@@ -79,6 +91,14 @@ const BAD_META = {
   fajr: { label: 'Missing Fajr', icon: Mosque }
 };
 
+const MOOD_ITEMS = [
+  { value: '1', label: 'Low', icon: Frown },
+  { value: '2', label: 'Meh', icon: Meh },
+  { value: '3', label: 'Okay', icon: Smile },
+  { value: '4', label: 'Good', icon: Smile },
+  { value: '5', label: 'Great', icon: Laugh }
+];
+
 function calcScore(good, bad, customHabits, customStates, tracked) {
   return calcDayScore({ good, bad, customHabits, customStates, tracked });
 }
@@ -89,6 +109,12 @@ function scoreColor(score) {
   if (score >= 55) return 'text-[var(--color-warning)]';
   if (score >= 40) return 'text-orange-400';
   return 'text-[var(--color-danger)]';
+}
+
+function scoreVariant(score) {
+  if (score >= 70) return 'success';
+  if (score >= 45) return 'warning';
+  return 'error';
 }
 
 function HabitChip({ active, bad = false, hint = '', onClick, children }) {
@@ -125,6 +151,34 @@ function HabitChip({ active, bad = false, hint = '', onClick, children }) {
         />
       )}
     </button>
+  );
+}
+
+function LoadingLog() {
+  return (
+    <div className="space-y-5" role="status" aria-busy="true">
+      <span className="sr-only">Loading today&apos;s log…</span>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <Skeleton width={90} height={14} radius={1} index={0} />
+          <Skeleton width={200} height={32} radius={2} index={1} />
+          <Skeleton width={240} height={16} radius={1} index={2} />
+        </div>
+        <Skeleton width={170} height={84} radius={3} index={3} />
+      </div>
+      {[0, 1, 2].map((i) => (
+        <Card key={i} padding={5}>
+          <div className="space-y-3">
+            <Skeleton width={140} height={18} radius={1} index={4 + i} />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Skeleton width="100%" height={46} radius={2} index={7 + i} />
+              <Skeleton width="100%" height={46} radius={2} index={8 + i} />
+              <Skeleton width="100%" height={46} radius={2} index={9 + i} />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
   );
 }
 
@@ -305,7 +359,7 @@ export default function Log() {
   };
 
   if (loading) {
-    return <div className="page-loader">Loading today&apos;s log…</div>;
+    return <LoadingLog />;
   }
 
   const customGood = customHabits.filter((h) => h.type === 'good');
@@ -318,7 +372,7 @@ export default function Log() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-1 inline-flex items-center gap-2 text-[var(--color-brand-400)]">
-            <NotebookPen className="h-4 w-4" />
+            <NotebookPen className="h-4 w-4" aria-hidden="true" />
             <span className="text-xs font-semibold uppercase tracking-wider">
               Daily log
             </span>
@@ -337,19 +391,30 @@ export default function Log() {
           </p>
         </div>
 
-        <Card padding={4} className="flex shrink-0 items-center justify-between gap-4 sm:min-w-[170px] sm:flex-col sm:items-end">
-          <div>
-            <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
-              Live score
-            </p>
-            <p className="text-xs text-[var(--color-text-secondary)]">
-              Updates as you check
+        <Card padding={4} className="shrink-0 sm:min-w-[200px]">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                Live score
+              </p>
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Updates as you check
+              </p>
+            </div>
+
+            <p className={`font-display text-3xl font-semibold ${scoreColor(score)}`}>
+              {score}
             </p>
           </div>
-
-          <p className={`font-display text-3xl font-semibold ${scoreColor(score)}`}>
-            {score}
-          </p>
+          <div className="mt-3">
+            <ProgressBar
+              value={Math.min(100, Math.max(0, score))}
+              max={100}
+              label="Live score"
+              isLabelHidden
+              variant={scoreVariant(score)}
+            />
+          </div>
         </Card>
       </div>
 
@@ -373,32 +438,27 @@ export default function Log() {
             </p>
           </div>
 
-          <button
-            type="button"
+          <Switch
+            label="Ramadan mode"
             role="switch"
             aria-checked={ramadanMode}
-            disabled={ramadanSaving}
-            onClick={() => changeRamadanMode(!ramadanMode)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition disabled:opacity-60 ${
-              ramadanMode
-                ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15 text-[var(--color-text)]'
-                : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
-            }`}
-          >
-            Ramadan mode: {ramadanMode ? 'On' : 'Off'}
-          </button>
+            value={ramadanMode}
+            isDisabled={ramadanSaving}
+            onChange={(checked) => changeRamadanMode(checked)}
+          />
         </div>
 
         <Divider className="mb-4" />
 
         {shouldSuggestRamadan(hijri, ramadanMode) && (
-          <Card
-            variant="muted"
-            padding={3}
-            className="mb-3 text-xs text-[var(--color-text-secondary)]"
-          >
-            It looks like Ramadan (day {hijri.day}, approximate). Turn on Ramadan mode to log your fast.
-          </Card>
+          <div className="mb-4">
+            <Banner
+              status="info"
+              collapsible={false}
+              title={`Ramadan day ${hijri.day} (approximate)`}
+              description="Turn on Ramadan mode above to log your fast."
+            />
+          </div>
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -416,7 +476,7 @@ export default function Log() {
               hint={hijri?.isRamadan ? `Ramadan day ${hijri.day} (approximate)` : ''}
               onClick={toggleFast}
             >
-              <Moon className="h-4 w-4 shrink-0 opacity-80" />
+              <Moon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
               <span className="font-medium">Fasted today</span>
             </HabitChip>
           </div>
@@ -442,7 +502,7 @@ export default function Log() {
                 hint={getTodayStatus(builtInSchedules[key]?.schedule, today).text}
                 onClick={() => toggleGood(key)}
               >
-                <Icon className="h-4 w-4 shrink-0 opacity-80" />
+                <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
                 <span className="font-medium">
                   {GOOD_META[key].label}
                 </span>
@@ -465,8 +525,8 @@ export default function Log() {
                   hint={getTodayStatus(h.schedule, today).text}
                   onClick={() => toggleCustom(h._id)}
                 >
-                  <span className="text-base leading-none">{h.emoji}</span>
-                  <span className="font-medium">{h.name}</span>
+                  <Sparkles className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+                  <span className="truncate font-medium">{h.name}</span>
                 </HabitChip>
               ))}
             </div>
@@ -495,7 +555,7 @@ export default function Log() {
                 active={bad[key]}
                 onClick={() => toggleBad(key)}
               >
-                <Icon className="h-4 w-4 shrink-0 opacity-80" />
+                <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
                 <span className="font-medium">
                   {BAD_META[key].label}
                 </span>
@@ -518,8 +578,8 @@ export default function Log() {
                   active={!!customStates[h._id]}
                   onClick={() => toggleCustom(h._id)}
                 >
-                  <span className="text-base leading-none">{h.emoji}</span>
-                  <span className="font-medium">{h.name}</span>
+                  <AlertTriangle className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+                  <span className="truncate font-medium">{h.name}</span>
                 </HabitChip>
               ))}
             </div>
@@ -535,23 +595,22 @@ export default function Log() {
         </div>
         <Divider className="mb-4" />
 
-        <div className="flex flex-wrap gap-2">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setMood(n)}
-              aria-label={`Mood ${n} of 5`}
-              aria-pressed={mood === n}
-              className={`flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] border text-xl transition ${
-                mood === n
-                  ? 'scale-105 border-[var(--color-brand-500)] bg-[var(--color-brand-600)]/15 shadow-sm'
-                  : 'border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-brand-500)]/50 hover:bg-[var(--color-surface)]'
-              }`}
-            >
-              {['😞', '😕', '😐', '🙂', '😄'][n - 1]}
-            </button>
-          ))}
+        <div className="overflow-x-auto">
+          <SegmentedControl
+            value={String(mood)}
+            onChange={(val) => setMood(Number(val))}
+            label="Mood"
+            size="lg"
+          >
+            {MOOD_ITEMS.map(({ value, label, icon: Icon }) => (
+              <SegmentedControlItem
+                key={value}
+                value={value}
+                label={label}
+                icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+              />
+            ))}
+          </SegmentedControl>
         </div>
       </Card>
 
@@ -569,13 +628,14 @@ export default function Log() {
         </div>
         <Divider className="mb-4" />
 
-        <textarea
+        <TextArea
+          label="Notes"
+          isLabelHidden
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          maxLength={1000}
+          onChange={(value) => setNotes(value.slice(0, 1000))}
           rows={4}
+          width="100%"
           placeholder="What mattered today?"
-          className="w-full min-w-0 resize-y rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-3 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] outline-none transition focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20"
         />
 
         <p className="mt-2 text-right text-xs text-[var(--color-text-muted)]">

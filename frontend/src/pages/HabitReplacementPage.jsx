@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import {
   RefreshCw,
@@ -9,15 +9,31 @@ import {
   CheckCircle2,
   Sparkles,
   Route,
-  Pencil
+  Pencil,
+  Smartphone,
+  Clock3,
+  Pizza,
+  Moon,
+  Sunrise,
+  Dumbbell,
+  BookOpen,
+  Hand,
+  Code2,
+  Salad,
+  Droplets,
+  AlertTriangle
 } from 'lucide-react';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Divider } from '@astryxdesign/core/Divider';
-import { Spinner } from '@astryxdesign/core/Spinner';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Selector } from '@astryxdesign/core/Selector';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
+import { Skeleton } from '@astryxdesign/core/Skeleton';
 import {
   fetchPairs,
   createPair,
@@ -36,22 +52,22 @@ import {
 } from '../utils/replacementPlan';
 
 const DEFAULT_BAD = [
-  { key: 'social', label: 'Social Media', emoji: '📱' },
-  { key: 'procrastination', label: 'Procrastination', emoji: '⏰' },
-  { key: 'junk', label: 'Junk Food', emoji: '🍔' },
-  { key: 'late', label: 'Sleeping Late', emoji: '🌙' },
-  { key: 'fajr', label: 'Missing Fajr', emoji: '🕌' }
+  { key: 'social', label: 'Social Media', emoji: '📱', icon: Smartphone },
+  { key: 'procrastination', label: 'Procrastination', emoji: '⏰', icon: Clock3 },
+  { key: 'junk', label: 'Junk Food', emoji: '🍔', icon: Pizza },
+  { key: 'late', label: 'Sleeping Late', emoji: '🌙', icon: Moon },
+  { key: 'fajr', label: 'Missing Fajr', emoji: '🕌', icon: Sunrise }
 ];
 
 const DEFAULT_GOOD = [
-  { key: 'morning', label: 'Morning Routine', emoji: '🌅' },
-  { key: 'exercise', label: 'Exercise', emoji: '🏃' },
-  { key: 'reading', label: 'Quran & Reading', emoji: '📖' },
-  { key: 'prayer', label: 'Daily Prayer', emoji: '🤲' },
-  { key: 'coding', label: 'Coding', emoji: '💻' },
-  { key: 'sleep', label: 'Quality Sleep', emoji: '😴' },
-  { key: 'diet', label: 'Healthy Diet', emoji: '🥗' },
-  { key: 'hydration', label: 'Hydration', emoji: '💧' }
+  { key: 'morning', label: 'Morning Routine', emoji: '🌅', icon: Sunrise },
+  { key: 'exercise', label: 'Exercise', emoji: '🏃', icon: Dumbbell },
+  { key: 'reading', label: 'Quran & Reading', emoji: '📖', icon: BookOpen },
+  { key: 'prayer', label: 'Daily Prayer', emoji: '🤲', icon: Hand },
+  { key: 'coding', label: 'Coding', emoji: '💻', icon: Code2 },
+  { key: 'sleep', label: 'Quality Sleep', emoji: '😴', icon: Moon },
+  { key: 'diet', label: 'Healthy Diet', emoji: '🥗', icon: Salad },
+  { key: 'hydration', label: 'Hydration', emoji: '💧', icon: Droplets }
 ];
 
 const WINDOW_OPTIONS = [7, 14, 21, 30];
@@ -73,12 +89,47 @@ const DOT_COLORS = {
   skip: 'var(--color-border)'
 };
 
+function LoadingReplacements() {
+  return (
+    <div className="space-y-5" role="status" aria-busy="true">
+      <span className="sr-only">Loading replacement map…</span>
+      <div className="space-y-2">
+        <Skeleton width={90} height={14} radius={1} index={0} />
+        <Skeleton width={240} height={32} radius={2} index={1} />
+        <Skeleton width={320} height={16} radius={1} index={2} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.35fr]">
+        <Card padding={5}>
+          <div className="space-y-4">
+            <Skeleton width={160} height={18} radius={1} index={3} />
+            <Skeleton width="100%" height={40} radius={2} index={4} />
+            <Skeleton width="100%" height={40} radius={2} index={5} />
+            <Skeleton width="100%" height={40} radius={2} index={6} />
+          </div>
+        </Card>
+        <div className="space-y-3">
+          {[0, 1].map((i) => (
+            <Card key={i} padding={4}>
+              <div className="space-y-3">
+                <Skeleton width="65%" height={24} radius={2} index={7 + i} />
+                <Skeleton width="100%" height={12} radius={1} index={9 + i} />
+                <Skeleton width="100%" height={48} radius={2} index={11 + i} />
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function HabitReplacementPage() {
   const [pairs, setPairs] = useState([]);
   const [customHabits, setCustomHabits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [deleteId, setDeleteId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [selectedBad, setSelectedBad] = useState('');
   const [selectedGood, setSelectedGood] = useState('');
   const [windowDays, setWindowDays] = useState(7);
@@ -89,29 +140,81 @@ export default function HabitReplacementPage() {
   const [planDraft, setPlanDraft] = useState({ cue: '', action: '' });
   const [planSavingId, setPlanSavingId] = useState(null);
 
-  const badOptions = [
-    ...DEFAULT_BAD,
-    ...customHabits
-      .filter((h) => h.type === 'bad')
-      .map((h) => ({
-        key: h._id,
-        label: h.name,
-        emoji: h.emoji || '❌',
-        isCustom: true
-      }))
-  ];
+  const badOptions = useMemo(
+    () => [
+      ...DEFAULT_BAD,
+      ...customHabits
+        .filter((h) => h.type === 'bad')
+        .map((h) => ({
+          key: h._id,
+          label: h.name,
+          emoji: h.emoji || '❌',
+          icon: AlertTriangle,
+          isCustom: true
+        }))
+    ],
+    [customHabits]
+  );
 
-  const goodOptions = [
-    ...DEFAULT_GOOD,
-    ...customHabits
-      .filter((h) => h.type === 'good')
-      .map((h) => ({
-        key: h._id,
-        label: h.name,
-        emoji: h.emoji || '✅',
-        isCustom: true
-      }))
-  ];
+  const goodOptions = useMemo(
+    () => [
+      ...DEFAULT_GOOD,
+      ...customHabits
+        .filter((h) => h.type === 'good')
+        .map((h) => ({
+          key: h._id,
+          label: h.name,
+          emoji: h.emoji || '✅',
+          icon: Sparkles,
+          isCustom: true
+        }))
+    ],
+    [customHabits]
+  );
+
+  const badSelectorOptions = useMemo(
+    () =>
+      badOptions.map((o) => {
+        const Icon = o.icon;
+        return {
+          value: o.key,
+          label: o.label,
+          icon: <Icon className="h-4 w-4 text-[var(--color-danger)]" aria-hidden="true" />
+        };
+      }),
+    [badOptions]
+  );
+
+  const goodSelectorOptions = useMemo(
+    () =>
+      goodOptions.map((o) => {
+        const Icon = o.icon;
+        return {
+          value: o.key,
+          label: o.label,
+          icon: <Icon className="h-4 w-4 text-[var(--color-success)]" aria-hidden="true" />
+        };
+      }),
+    [goodOptions]
+  );
+
+  const windowSelectorOptions = useMemo(
+    () =>
+      WINDOW_OPTIONS.map((n) => ({
+        value: String(n),
+        label: `Last ${n} days`
+      })),
+    []
+  );
+
+  const compactWindowOptions = useMemo(
+    () =>
+      WINDOW_OPTIONS.map((n) => ({
+        value: String(n),
+        label: `${n}d`
+      })),
+    []
+  );
 
   const reloadPairs = async () => {
     const res = await fetchPairs();
@@ -185,16 +288,18 @@ export default function HabitReplacementPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    setDeleteId(id);
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await deletePair(id);
-      setPairs((p) => p.filter((pair) => pair._id !== id));
+      await deletePair(deleteTarget._id);
+      setPairs((p) => p.filter((pair) => pair._id !== deleteTarget._id));
+      setDeleteTarget(null);
       toast.success('Pair removed');
     } catch {
       toast.error('Could not remove pair.');
     } finally {
-      setDeleteId(null);
+      setDeleting(false);
     }
   };
 
@@ -245,29 +350,22 @@ export default function HabitReplacementPage() {
     pairs.length === 0
       ? null
       : pairs.reduce((a, b) => {
-        const ar = a.stats?.successRate;
-        const br = b.stats?.successRate;
-        if (br == null) return a;
-        if (ar == null) return b;
-        return br > ar ? b : a;
-      });
+          const ar = a.stats?.successRate;
+          const br = b.stats?.successRate;
+          if (br == null) return a;
+          if (ar == null) return b;
+          return br > ar ? b : a;
+        });
 
   if (loading) {
-    return (
-      <div className="page-loader">
-        <Spinner size="md" label="Loading replacement map" />
-      </div>
-    );
+    return <LoadingReplacements />;
   }
-
-  const selectClass =
-    'w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20';
 
   return (
     <div className="min-w-0 space-y-[var(--space-section)] pb-8">
       <div>
         <div className="mb-1 inline-flex items-center gap-2 text-[var(--color-brand-400)]">
-          <RefreshCw className="h-4 w-4" aria-hidden />
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
           <span className="text-xs font-semibold uppercase tracking-wider">
             Replace
           </span>
@@ -325,7 +423,7 @@ export default function HabitReplacementPage() {
         {/* Create form */}
         <Card padding={5} className="h-fit">
           <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
-            <Plus className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden />
+            <Plus className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden="true" />
             New replacement pair
           </h2>
           <p className="mb-4 text-xs text-[var(--color-text-secondary)]">
@@ -335,86 +433,45 @@ export default function HabitReplacementPage() {
           <Divider className="mb-4" />
 
           <form onSubmit={handleCreate} className="space-y-4">
-            <div>
-              <label
-                htmlFor="bad-habit"
-                className="mb-1.5 flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]"
-              >
-                <Ban className="h-3.5 w-3.5 text-[var(--color-danger)]" aria-hidden />
-                Hard habit to avoid
-              </label>
-              <select
-                id="bad-habit"
-                value={selectedBad}
-                onChange={(e) => setSelectedBad(e.target.value)}
-                className={selectClass}
-              >
-                <option value="">Select…</option>
-                {badOptions.map((o) => (
-                  <option key={o.key} value={o.key}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Selector
+              label="Hard habit to avoid"
+              placeholder="Select a hard habit…"
+              options={badSelectorOptions}
+              value={selectedBad}
+              onChange={(value) => setSelectedBad(value)}
+              size="lg"
+              width="100%"
+              startIcon={<Ban className="h-4 w-4 text-[var(--color-danger)]" aria-hidden="true" />}
+            />
 
             <div className="flex justify-center text-[var(--color-brand-400)]">
-              <ArrowRight className="h-5 w-5" aria-hidden />
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </div>
 
-            <div>
-              <label
-                htmlFor="good-habit"
-                className="mb-1.5 flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]"
-              >
-                <CheckCircle2
-                  className="h-3.5 w-3.5 text-[var(--color-success)]"
-                  aria-hidden
-                />
-                Do this instead
-              </label>
-              <select
-                id="good-habit"
-                value={selectedGood}
-                onChange={(e) => setSelectedGood(e.target.value)}
-                className={selectClass}
-              >
-                <option value="">Select…</option>
-                {goodOptions.map((o) => (
-                  <option key={o.key} value={o.key}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Selector
+              label="Do this instead"
+              placeholder="Select a replacement habit…"
+              options={goodSelectorOptions}
+              value={selectedGood}
+              onChange={(value) => setSelectedGood(value)}
+              size="lg"
+              width="100%"
+              startIcon={<CheckCircle2 className="h-4 w-4 text-[var(--color-success)]" aria-hidden="true" />}
+            />
 
-            <div>
-              <label
-                htmlFor="window-days"
-                className="mb-1.5 block text-sm text-[var(--color-text-secondary)]"
-              >
-                Progress window
-              </label>
-              <select
-                id="window-days"
-                value={windowDays}
-                onChange={(e) => setWindowDays(Number(e.target.value))}
-                className={selectClass}
-              >
-                {WINDOW_OPTIONS.map((n) => (
-                  <option key={n} value={n}>
-                    Last {n} days
-                  </option>
-                ))}
-              </select>
-              <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
-                Success % = successful days ÷ window (e.g. 1/7 ≈ 14%).
-              </p>
-            </div>
+            <Selector
+              label="Progress window"
+              description="Success % = successful days ÷ window (e.g. 1/7 ≈ 14%)."
+              options={windowSelectorOptions}
+              value={String(windowDays)}
+              onChange={(value) => setWindowDays(Number(value))}
+              size="lg"
+              width="100%"
+            />
 
             <fieldset className="space-y-2 rounded-[var(--radius-control)] border border-[var(--color-border)] p-3">
               <legend className="flex items-center gap-1.5 px-1 text-sm font-medium text-[var(--color-text)]">
-                <Route className="h-3.5 w-3.5 text-[var(--color-brand-400)]" aria-hidden />
+                <Route className="h-3.5 w-3.5 text-[var(--color-brand-400)]" aria-hidden="true" />
                 If-then plan <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
               </legend>
               <ReplacementPlanFields
@@ -430,18 +487,12 @@ export default function HabitReplacementPage() {
               />
             </fieldset>
 
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--color-text-secondary)]">
-              <input
-                type="checkbox"
-                checked={requireBoth}
-                onChange={(e) => setRequireBoth(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-[var(--color-border)]"
-              />
-              <span>
-                Require both: avoid hard habit <strong>and</strong> do the
-                replacement
-              </span>
-            </label>
+            <CheckboxInput
+              label="Require both: avoid hard habit and do the replacement"
+              size="sm"
+              value={requireBoth}
+              onChange={(checked) => setRequireBoth(checked)}
+            />
 
             <Button
               type="submit"
@@ -462,19 +513,13 @@ export default function HabitReplacementPage() {
         {/* List */}
         <section className="min-w-0 space-y-3">
           {pairs.length === 0 ? (
-            <Card variant="muted" padding={8} className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-center">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-brand-600)]/12 text-[var(--color-brand-400)]">
-                <Sparkles className="h-6 w-6" aria-hidden />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-[var(--color-text)]">
-                  No pairs yet
-                </p>
-                <p className="mt-1 max-w-xs text-xs text-[var(--color-text-secondary)]">
-                  Create a pair on the left. Progress and window rules will show
-                  here.
-                </p>
-              </div>
+            <Card padding={6}>
+              <EmptyState
+                isCompact
+                icon={<Sparkles className="h-6 w-6" aria-hidden="true" />}
+                title="No pairs yet"
+                description="Create a pair on the left. Progress and window rules will show here."
+              />
             </Card>
           ) : (
             pairs.map((pair) => {
@@ -498,7 +543,7 @@ export default function HabitReplacementPage() {
                       />
                       <ArrowRight
                         className="h-4 w-4 shrink-0 text-[var(--color-brand-400)]"
-                        aria-hidden
+                        aria-hidden="true"
                       />
                       <Badge
                         variant="success"
@@ -511,8 +556,7 @@ export default function HabitReplacementPage() {
                       variant="destructive"
                       size="sm"
                       icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
-                      isDisabled={deleteId === pair._id}
-                      onClick={() => handleDelete(pair._id)}
+                      onClick={() => setDeleteTarget(pair)}
                     />
                   </div>
 
@@ -586,7 +630,7 @@ export default function HabitReplacementPage() {
                       <div className="flex items-start gap-2">
                         <Route
                           className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-400)]"
-                          aria-hidden
+                          aria-hidden="true"
                         />
                         <p className="min-w-0 flex-1 break-words text-xs leading-relaxed text-[var(--color-text)]">
                           {describePlan(pair)?.sentence || (
@@ -608,41 +652,38 @@ export default function HabitReplacementPage() {
 
                   <Divider />
                   <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-text-secondary)]">
-                    <label className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5">
                       <span>Window</span>
-                      <select
-                        disabled={busy}
-                        value={rules.windowDays || 7}
-                        onChange={(e) =>
+                      <Selector
+                        label="Progress window"
+                        isLabelHidden
+                        variant="secondary"
+                        size="sm"
+                        isDisabled={busy}
+                        options={compactWindowOptions}
+                        value={String(rules.windowDays || 7)}
+                        onChange={(val) =>
                           handleRulesChange(pair._id, {
                             ...rules,
-                            windowDays: Number(e.target.value)
+                            windowDays: Number(val)
                           })
                         }
-                        className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-xs text-[var(--color-text)]"
-                      >
-                        {WINDOW_OPTIONS.map((n) => (
-                          <option key={n} value={n}>
-                            {n}d
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="flex items-center gap-1.5">
-                      <input
-                        type="checkbox"
-                        disabled={busy}
-                        checked={rules.requireBoth !== false}
-                        onChange={(e) =>
-                          handleRulesChange(pair._id, {
-                            ...rules,
-                            requireBoth: e.target.checked
-                          })
-                        }
-                        className="h-3.5 w-3.5 rounded"
                       />
-                      Both required
-                    </label>
+                    </div>
+
+                    <CheckboxInput
+                      label="Both required"
+                      size="sm"
+                      isDisabled={busy}
+                      value={rules.requireBoth !== false}
+                      onChange={(checked) =>
+                        handleRulesChange(pair._id, {
+                          ...rules,
+                          requireBoth: checked
+                        })
+                      }
+                    />
+
                     <span>
                       Streak:{' '}
                       <strong className="text-[var(--color-text)]">
@@ -676,6 +717,24 @@ export default function HabitReplacementPage() {
           )}
         </section>
       </div>
+
+      <AlertDialog
+        isOpen={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setDeleteTarget(null);
+        }}
+        title="Remove replacement pair?"
+        description={
+          deleteTarget
+            ? `This will stop tracking "${deleteTarget.badHabitLabel} → ${deleteTarget.goodHabitLabel}". Your past daily logs will not be deleted.`
+            : ''
+        }
+        cancelLabel="Cancel"
+        actionLabel={deleting ? 'Removing…' : 'Remove'}
+        actionVariant="destructive"
+        isActionLoading={deleting}
+        onAction={handleConfirmDelete}
+      />
     </div>
   );
 }

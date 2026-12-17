@@ -1,9 +1,21 @@
-
-import { Trash2, ScrollText, ClipboardList } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import {
+  Trash2,
+  ScrollText,
+  ClipboardList,
+  Frown,
+  Meh,
+  Smile,
+  Laugh
+} from 'lucide-react';
 import { Card } from '@astryxdesign/core/Card';
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
-import { Spinner } from '@astryxdesign/core/Spinner';
+import { Table, pixel, proportional } from '@astryxdesign/core/Table';
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { useEntries } from '../hooks/useEntries';
 
 const GRADE_BADGE_VARIANT = {
@@ -14,17 +26,133 @@ const GRADE_BADGE_VARIANT = {
   F: 'error'
 };
 
-const MOOD = ['😞', '😐', '🙂', '😊', '🤩'];
+const MOOD_META = {
+  1: { label: 'Low', icon: Frown, color: 'text-[var(--color-danger)]' },
+  2: { label: 'Okay', icon: Meh, color: 'text-[var(--color-warning)]' },
+  3: { label: 'Good', icon: Smile, color: 'text-[var(--color-text-secondary)]' },
+  4: { label: 'Great', icon: Smile, color: 'text-[var(--color-brand-400)]' },
+  5: { label: 'Awesome', icon: Laugh, color: 'text-[var(--color-success)]' }
+};
+
+function LoadingHistory() {
+  return (
+    <div className="space-y-6" role="status" aria-busy="true">
+      <span className="sr-only">Loading history…</span>
+      <div className="space-y-2">
+        <Skeleton width={90} height={14} radius={1} index={0} />
+        <Skeleton width={200} height={32} radius={2} index={1} />
+        <Skeleton width={130} height={16} radius={1} index={2} />
+      </div>
+      <Card padding={4}>
+        <div className="space-y-3">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} width="100%" height={44} radius={2} index={3 + i} />
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 export default function History() {
   const { entries, loading, remove } = useEntries();
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const columns = useMemo(
+    () => [
+      {
+        key: 'date',
+        header: 'Date',
+        width: proportional(1, { minWidth: 112 }),
+        renderCell: (item) => (
+          <span className="whitespace-nowrap font-medium text-[var(--color-text)]">
+            {item.date}
+          </span>
+        )
+      },
+      {
+        key: 'netScore',
+        header: 'Score',
+        width: pixel(88),
+        renderCell: (item) => (
+          <span className="font-display font-semibold text-[var(--color-text)]">
+            {item.netScore}
+          </span>
+        )
+      },
+      {
+        key: 'grade',
+        header: 'Grade',
+        width: pixel(92),
+        renderCell: (item) => (
+          <Badge
+            variant={GRADE_BADGE_VARIANT[item.grade] || 'neutral'}
+            label={item.grade || '—'}
+          />
+        )
+      },
+      {
+        key: 'mood',
+        header: 'Mood',
+        width: pixel(120),
+        renderCell: (item) => {
+          const meta = MOOD_META[item.mood];
+          if (!meta) {
+            return <span className="text-[var(--color-text-muted)]">—</span>;
+          }
+          const MoodIcon = meta.icon;
+          return (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-text-secondary)]">
+              <MoodIcon className={`h-4 w-4 shrink-0 ${meta.color}`} aria-hidden="true" />
+              <span>{meta.label}</span>
+            </span>
+          );
+        }
+      },
+      {
+        key: 'notes',
+        header: 'Notes',
+        width: proportional(2, { minWidth: 160 }),
+        renderCell: (item) => (
+          <span className="block truncate text-[var(--color-text-secondary)]">
+            {item.notes ? item.notes : '—'}
+          </span>
+        )
+      },
+      {
+        key: 'actions',
+        header: '',
+        width: pixel(64),
+        align: 'end',
+        resizable: false,
+        renderCell: (item) => (
+          <IconButton
+            label={`Delete entry for ${item.date}`}
+            variant="ghost"
+            size="sm"
+            icon={<Trash2 className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />}
+            onClick={() => setDeleteTarget(item)}
+          />
+        )
+      }
+    ],
+    []
+  );
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await remove(deleteTarget._id);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   if (loading) {
-    return (
-      <div className="page-loader">
-        <Spinner size="md" label="Loading history" />
-      </div>
-    );
+    return <LoadingHistory />;
   }
 
   return (
@@ -49,97 +177,55 @@ export default function History() {
         {entries.length > 0 && (
           <Badge
             variant="neutral"
-            icon={<ClipboardList className="h-4 w-4" aria-hidden="true" />}
+            icon={<ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />}
             label="Your activity records"
           />
         )}
       </div>
 
       {entries.length === 0 ? (
-        /* Empty State */
-        <Card padding={8} className="text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-500)]/10">
-            <ScrollText className="h-7 w-7 text-[var(--color-brand-400)]" aria-hidden="true" />
-          </div>
-          <h2 className="text-base font-semibold text-[var(--color-text)]">
-            No entries yet
-          </h2>
-          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Start logging today to build your history.
-          </p>
+        <Card padding={6}>
+          <EmptyState
+            icon={<ScrollText className="h-7 w-7" aria-hidden="true" />}
+            title="No entries yet"
+            description="Start logging today to build your daily history."
+            actions={
+              <Button href="/log" label="Log today" variant="primary" size="md" />
+            }
+          />
         </Card>
       ) : (
-        /* History Table */
-        <Card padding={0} className="min-w-0">
-          <div className="overflow-x-auto">
-            <table aria-label="Entry history" className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-[var(--color-surface-2)]">
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/60 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <th scope="col" className="px-4 py-4 font-semibold">Date</th>
-                  <th scope="col" className="px-4 py-4 font-semibold">Score</th>
-                  <th scope="col" className="px-4 py-4 font-semibold">Grade</th>
-                  <th scope="col" className="px-4 py-4 font-semibold">Mood</th>
-                  <th scope="col" className="px-4 py-4 font-semibold">Notes</th>
-                  <th scope="col" className="px-4 py-4 font-semibold">
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {entries.map((e) => (
-                  <tr
-                    key={e._id}
-                    className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-surface-2)]/60"
-                  >
-                    <td className="whitespace-nowrap px-4 py-4 text-[var(--color-text)]">
-                      {e.date}
-                    </td>
-
-                    <td className="px-4 py-4 font-semibold text-[var(--color-text)]">
-                      {e.netScore}
-                    </td>
-
-                    <td className="px-4 py-4">
-                      <Badge
-                        variant={GRADE_BADGE_VARIANT[e.grade] || 'neutral'}
-                        label={e.grade}
-                      />
-                    </td>
-
-                    <td className="px-4 py-4">
-                      <span
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-surface-2)] text-lg"
-                        role="img"
-                        aria-label={`Mood ${e.mood} of 5`}
-                      >
-                        {MOOD[e.mood - 1] || '—'}
-                      </span>
-                    </td>
-
-                    <td className="max-w-[220px] truncate px-4 py-4 text-[var(--color-text-secondary)]">
-                      {e.notes?.slice(0, 60) || '—'}
-                      {e.notes?.length > 60 ? '…' : ''}
-                    </td>
-
-                    <td className="px-4 py-4">
-                      <IconButton
-                        label="Delete entry"
-                        variant="destructive"
-                        size="sm"
-                        icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
-                        onClick={() => {
-                          if (confirm('Delete this entry?')) remove(e._id);
-                        }}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Card padding={0} className="min-w-0 overflow-hidden">
+          <Table
+            data={entries}
+            idKey="_id"
+            columns={columns}
+            density="balanced"
+            dividers="rows"
+            hasHover
+            textOverflow="truncate"
+            aria-label="Entry history"
+          />
         </Card>
       )}
+
+      <AlertDialog
+        isOpen={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setDeleteTarget(null);
+        }}
+        title="Delete entry?"
+        description={
+          deleteTarget
+            ? `This will permanently remove your logged entry for ${deleteTarget.date}. This action cannot be undone.`
+            : ''
+        }
+        cancelLabel="Cancel"
+        actionLabel={deleting ? 'Deleting…' : 'Delete'}
+        actionVariant="destructive"
+        isActionLoading={deleting}
+        onAction={handleConfirmDelete}
+      />
     </div>
   );
 }
