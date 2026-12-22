@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import { useAuth } from '../../contexts/AuthContext';
 import { resendVerification } from '../../api/authAPI';
 
@@ -22,20 +24,22 @@ export default function EmailVerifyBanner() {
   };
 
   return (
-    <div className="border-b border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10 px-4 py-2.5">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-[var(--color-text)]">
-          Please verify <strong>{user.email}</strong> to secure your account.
-        </p>
-        <button
-          type="button"
-          onClick={handleResend}
-          disabled={sending}
-          className="shrink-0 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] disabled:opacity-50"
-        >
-          {sending ? 'Sending…' : 'Resend email'}
-        </button>
-      </div>
+    <div className="mx-auto w-full max-w-6xl px-4 py-2 sm:px-6">
+      <Banner
+        status="warning"
+        title="Verify your email"
+        description={<>Please verify <strong>{user.email}</strong> to secure your account.</>}
+        endContent={
+          <Button
+            label={sending ? 'Sending…' : 'Resend email'}
+            variant="secondary"
+            size="sm"
+            isLoading={sending}
+            isDisabled={sending}
+            onClick={handleResend}
+          />
+        }
+      />
     </div>
   );
 }

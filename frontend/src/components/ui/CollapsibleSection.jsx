@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
 
 /**
  * Accessible collapse for secondary dashboard blocks.
@@ -13,10 +14,6 @@ export default function CollapsibleSection({
   children,
   storageKey
 }) {
-  const reactId = useId();
-  const panelId = `collapse-panel-${reactId}`;
-  const buttonId = `collapse-btn-${reactId}`;
-
   const [open, setOpen] = useState(() => {
     if (storageKey && typeof window !== 'undefined') {
       try {
@@ -30,52 +27,44 @@ export default function CollapsibleSection({
     return defaultOpen;
   });
 
-  const toggle = () => {
-    setOpen((prev) => {
-      const next = !prev;
-      if (storageKey) {
-        try {
-          localStorage.setItem(storageKey, next ? '1' : '0');
-        } catch {
-          /* ignore */
-        }
+  const handleOpenChange = (next) => {
+    setOpen(next);
+    if (storageKey) {
+      try {
+        localStorage.setItem(storageKey, next ? '1' : '0');
+      } catch {
+        /* ignore */
       }
-      return next;
-    });
+    }
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
-      <button
-        id={buttonId}
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[var(--color-bg)]/40"
-      >
-        {Icon ? (
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-            <Icon className="h-4 w-4" />
+    <Card padding={0}>
+      <Collapsible
+        isOpen={open}
+        onOpenChange={handleOpenChange}
+        trigger={
+          <span className="flex min-w-0 flex-1 items-center gap-3 text-left">
+            {Icon ? (
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+            ) : null}
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-[var(--color-text)]">
+                {title}
+              </span>
+              {subtitle ? (
+                <span className="block text-xs text-[var(--color-text-muted)]">
+                  {subtitle}
+                </span>
+              ) : null}
+            </span>
           </span>
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-[var(--color-text)]">{title}</p>
-          {subtitle ? (
-            <p className="text-xs text-[var(--color-text-muted)]">{subtitle}</p>
-          ) : null}
-        </div>
-        <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform ${
-            open ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
-      {open ? (
-        <div id={panelId} role="region" aria-labelledby={buttonId} className="border-t border-[var(--color-border)] px-4 py-4">
-          {children}
-        </div>
-      ) : null}
-    </section>
+        }
+      >
+        <div className="px-4 pb-4">{children}</div>
+      </Collapsible>
+    </Card>
   );
 }

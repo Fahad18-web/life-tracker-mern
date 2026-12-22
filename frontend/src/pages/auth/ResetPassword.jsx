@@ -1,7 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Leaf } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { InputGroup } from '@astryxdesign/core/InputGroup';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Banner } from '@astryxdesign/core/Banner';
 import Seo from '../../components/seo/Seo';
 import { resetPassword } from '../../api/authAPI';
 
@@ -42,84 +49,91 @@ export default function ResetPassword() {
     }
   };
 
-  const inputClass =
-    'w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20';
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
       <Seo title="Reset password" path="/reset-password" noIndex />
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-            <Leaf className="h-6 w-6" />
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]">
+            <Leaf className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="font-display text-2xl font-semibold text-[var(--color-text)]">
             Set new password
           </h1>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+        <Card padding={6}>
           {!token ? (
-            <p className="text-sm text-[var(--color-danger)]">
-              Invalid link. Request a new reset from the sign-in page.
-            </p>
+            <Banner
+              status="error"
+              title="Invalid reset link"
+              description="Request a new reset from the sign-in page."
+            />
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="new-password" className="mb-1.5 block text-sm text-[var(--color-text-secondary)]">
-                  New password
-                </label>
-                <div className="relative">
-                  <input
+                <InputGroup label="New password" size="lg" isRequired>
+                  <TextInput
                     id="new-password"
+                    htmlName="password"
                     type={show ? 'text' : 'password'}
-                    required
-                    minLength={8}
+                    label="New password"
+                    isLabelHidden
+                    isRequired
                     autoComplete="new-password"
+                    placeholder="At least 8 characters"
+                    size="lg"
+                    width="100%"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className={`${inputClass} pr-11`}
+                    onChange={setPassword}
                   />
-                  <button
-                    type="button"
+                  <IconButton
+                    icon={
+                      show ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )
+                    }
+                    label={show ? 'Hide password' : 'Show password'}
+                    variant="ghost"
+                    size="lg"
                     onClick={() => setShow((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
-                    aria-label="Toggle password"
-                  >
-                    {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
+                  />
+                </InputGroup>
               </div>
-              <div>
-                <label htmlFor="confirm-password" className="mb-1.5 block text-sm text-[var(--color-text-secondary)]">
-                  Confirm password
-                </label>
-                <input
-                  id="confirm-password"
-                  type={show ? 'text' : 'password'}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <button
+
+              <TextInput
+                id="confirm-password"
+                htmlName="confirmPassword"
+                type={show ? 'text' : 'password'}
+                label="Confirm password"
+                isRequired
+                autoComplete="new-password"
+                placeholder="Enter the password again"
+                size="lg"
+                width="100%"
+                value={confirm}
+                onChange={setConfirm}
+              />
+
+              <Divider />
+
+              <Button
                 type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-[var(--color-brand-600)] py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brand-500)] disabled:opacity-50"
-              >
-                {loading ? 'Updating…' : 'Update password'}
-              </button>
+                label={loading ? 'Updating…' : 'Update password'}
+                variant="primary"
+                size="lg"
+                width="100%"
+                isLoading={loading}
+                isDisabled={loading}
+              />
             </form>
           )}
-        </div>
+        </Card>
 
         <p className="mt-6 text-center text-sm">
-          <Link to="/login" className="text-[var(--color-brand-400)] hover:underline">
-            Back to sign in
-          </Link>
+          <Button href="/login" label="Back to sign in" variant="ghost" size="sm" />
         </p>
       </div>
     </div>

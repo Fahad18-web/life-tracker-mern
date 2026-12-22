@@ -1,5 +1,7 @@
-import { Link } from 'react-router-dom';
 import { Heart, ArrowRight } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { buildStreakRecovery } from '../../utils/streakRecovery';
 
 /**
@@ -24,59 +26,52 @@ export default function MissedDayBanner({
   const { mode, day, target, title, message } = recovery;
 
   return (
-    <div
-      className="rounded-2xl border border-[var(--color-brand-500)]/25 bg-[var(--color-surface)] p-4"
+    <Card
+      padding={4}
       role="status"
       aria-labelledby="streak-recovery-title"
     >
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-          <Heart className="h-4 w-4" />
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12 text-[var(--color-brand-400)]">
+          <Heart className="h-4 w-4" aria-hidden="true" />
         </span>
 
         <div className="min-w-0 flex-1">
-          <p
+          <h2
             id="streak-recovery-title"
             className="text-sm font-semibold text-[var(--color-text)]"
           >
             {title}
-          </p>
+          </h2>
           <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-secondary)]">
             {message}
           </p>
 
-          {/* Progress dots: 3-day comeback */}
-          <div
-            className="mt-3 flex items-center gap-2"
-            aria-label={`Comeback progress ${day} of ${target}`}
-          >
-            {Array.from({ length: target }, (_, i) => {
-              const step = i + 1;
-              const filled = day >= step;
-              return (
-                <span
-                  key={step}
-                  className={`h-2 flex-1 max-w-[3rem] rounded-full transition ${
-                    filled
-                      ? 'bg-[var(--color-brand-500)]'
-                      : 'bg-[var(--color-border)]'
-                  }`}
-                />
-              );
-            })}
-            <span className="ml-1 text-xs font-medium text-[var(--color-text-muted)]">
-              {day}/{target}
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <div className="w-full max-w-xs">
+              <ProgressBar
+                value={day}
+                max={target}
+                label="Comeback progress"
+                isLabelHidden
+                variant="accent"
+              />
+            </div>
+            <span className="text-xs font-medium text-[var(--color-text-muted)]">
+              Day {day} of {target}
             </span>
           </div>
 
           {mode === 'start' || !hasLoggedToday ? (
-            <Link
-              to="/log"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-400)] no-underline hover:underline"
-            >
-              Log today
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="mt-3">
+              <Button
+                href="/log"
+                label="Log today"
+                variant="primary"
+                size="sm"
+                endContent={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+              />
+            </div>
           ) : (
             <p className="mt-3 text-xs text-[var(--color-text-muted)]">
               Today is counted. See you tomorrow.
@@ -84,6 +79,6 @@ export default function MissedDayBanner({
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

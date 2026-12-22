@@ -1466,3 +1466,78 @@ test('a permanent email rejection is not retried by later catch-up runs', async 
 
   assert.equal(calls.emails.length, 1);
 });
+// -----------------------------------------------------------------------------
+// Quick-log buttons on the reminder push
+// -----------------------------------------------------------------------------
+
+function withQuickLogEnv(vars, fn) {
+  const keys = ['PUBLIC_API_URL', 'JWT_SECRET', 'NODE_ENV'];
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  for (const [k, v] of Object.entries(vars)) {
+    if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  }
+  const restore = () => {
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
+    }
+  };
+  return Promise.resolve(fn()).finally(restore);
+}
+
+test('the reminder push gets quick-log buttons when the API URL is set', async (t) => {
+  freezeTime(t, FIXED_NOW);
+
+  await withQuickLogEnv({ PUBLIC_API_URL: 'https://api.example.com/api', JWT_SECRET: 'test-secret' }, async () => {
+    const { service, calls } = loadReminderService(t, { users: [createUser()] });
+    await service.runDailyReminders();
+
+    const payload = calls.pushes[0].payload;
+    assert.ok(payload.variant);
+    assert.ok(payload.title);
+    assert.deepEqual(payload.actions.map((a) => a.action), ['ql:morning', 'ql:exercise']);
+    assert.equal(payload.quickLog.url, 'https://api.example.com/api/push/quick-log');
+    assert.equal(Object.keys(payload.quickLog.tokens).length, 2);
+  });
+});
+
+test('the reminder push is unchanged without an API URL', async (t) => {
+  freezeTime(t, FIXED_NOW);
+
+  await withQuickLogEnv({ PUBLIC_API_URL: undefined }, async () => {
+    const { service, calls } = loadReminderService(t, { users: [createUser()] });
+    await service.runDailyReminders();
+
+    assert.deepEqual(Object.keys(calls.pushes[0].payload).sort(), ['body', 'title', 'url', 'variant']);
+  });
+});
+
+test('if the buttons cannot be built the reminder still goes out', async (t) => {
+  freezeTime(t, FIXED_NOW);
+
+  // No JWT_SECRET: signing a token throws.
+  await withQuickLogEnv({ PUBLIC_API_URL: 'https://api.example.com/api', JWT_SECRET: undefined }, async () => {
+    const { service, calls } = loadReminderService(t, { users: [createUser()] });
+    const result = await service.runDailyReminders();
+
+    assert.equal(result.pushSent, 1);
+    assert.equal(calls.pushes[0].payload.actions, undefined);
+  });
+});
+
+test('habits the user does not track get no button', async (t) => {
+  freezeTime(t, FIXED_NOW);
+
+  await withQuickLogEnv({ PUBLIC_API_URL: 'https://api.example.com/api', JWT_SECRET: 'test-secret' }, async () => {
+    const user = createUser({
+      preferences: {
+        dailyReminderEnabled: true,
+        dailyReminderHour: 20,
+        trackedHabits: { good: ['coding', 'prayer'], bad: [] }
+      }
+    });
+    const { service, calls } = loadReminderService(t, { users: [user] });
+    await service.runDailyReminders();
+
+    assert.deepEqual(calls.pushes[0].payload.actions.map((a) => a.action), ['ql:coding']);
+  });
+});

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
 import ScheduleEditor from './ScheduleEditor';
 import {
   describeScheduleText,
@@ -51,13 +53,12 @@ export default function HabitScheduleRow({
         </span>
 
         {!editing && (
-          <button
-            type="button"
+          <Button
+            label="Change schedule"
+            variant="ghost"
+            size="sm"
             onClick={open}
-            className="text-xs font-medium text-[var(--color-brand-400)] hover:underline"
-          >
-            Change schedule
-          </button>
+          />
         )}
       </div>
 
@@ -66,7 +67,7 @@ export default function HabitScheduleRow({
       )}
 
       {editing && (
-        <div className="mt-3 space-y-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+        <Card variant="muted" padding={3} className="mt-3 space-y-3">
           <ScheduleEditor
             value={form}
             onChange={setForm}
@@ -78,25 +79,24 @@ export default function HabitScheduleRow({
             <p className="text-xs text-[var(--color-text-muted)]">{startNote}</p>
           )}
 
-          <div className="flex gap-2">
-            <button
-              type="button"
+          <div className="flex flex-wrap gap-2">
+            <Button
+              label={saving ? 'Saving…' : 'Save schedule'}
+              variant="primary"
+              size="sm"
+              isLoading={saving}
+              isDisabled={saving || invalid || unchanged}
               onClick={handleSave}
-              disabled={saving || invalid || unchanged}
-              className="rounded-lg bg-[var(--color-brand-600)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--color-brand-500)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saving ? 'Saving…' : 'Save schedule'}
-            </button>
-            <button
-              type="button"
+            />
+            <Button
+              label="Cancel"
+              variant="secondary"
+              size="sm"
+              isDisabled={saving}
               onClick={() => setEditing(false)}
-              disabled={saving}
-              className="rounded-lg border border-[var(--color-border)] px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)] transition hover:border-[var(--color-brand-500)]/40 disabled:opacity-50"
-            >
-              Cancel
-            </button>
+            />
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

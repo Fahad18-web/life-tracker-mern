@@ -1,10 +1,15 @@
 import { Check, Circle } from 'lucide-react';
+import { Badge } from '@astryxdesign/core/Badge';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { getPasswordStrength, MIN_PASSWORD_LENGTH } from '../utils/passwordStrength';
 
 export default function PasswordStrength({ password }) {
-  const { score, label, color, checks } = getPasswordStrength(password);
+  const { score, label, checks } = getPasswordStrength(password);
 
   if (!password) return null;
+
+  const strengthVariant =
+    score < 2 ? 'error' : score === 2 ? 'warning' : 'success';
 
   const rules = [
     { ok: checks.length, text: `${MIN_PASSWORD_LENGTH}+ characters` },
@@ -14,29 +19,23 @@ export default function PasswordStrength({ password }) {
   ];
 
   return (
-    <div className="mt-2.5 space-y-2" aria-live="polite">
-      <div className="flex gap-1">
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="h-1.5 flex-1 rounded-full transition-colors"
-            style={{
-              background: i < score ? color : 'var(--color-border)'
-            }}
-          />
-        ))}
-      </div>
+    <div className="mt-3 min-w-0 space-y-2.5" aria-live="polite">
+      <ProgressBar
+        value={score}
+        max={4}
+        label="Password strength"
+        isLabelHidden
+        variant={strengthVariant}
+      />
 
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium" style={{ color }}>
-          {label}
-        </p>
-        <p className="text-[11px] text-[var(--color-text-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Badge variant={strengthVariant} label={label} />
+        <p className="text-xs text-[var(--color-text-muted)]">
           Min {MIN_PASSWORD_LENGTH} chars · letter + number
         </p>
       </div>
 
-      <ul className="grid grid-cols-2 gap-1 text-[11px] text-[var(--color-text-muted)]">
+      <ul className="grid grid-cols-1 gap-1 text-xs text-[var(--color-text-muted)] sm:grid-cols-2">
         {rules.map(({ ok, text }) => (
           <li
             key={text}

@@ -1,4 +1,10 @@
 import { Minus, Plus } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import {
+  SegmentedControl,
+  SegmentedControlItem
+} from '@astryxdesign/core/SegmentedControl';
 import {
   SCHEDULE_TYPES,
   WEEKDAYS,
@@ -33,32 +39,18 @@ export default function ScheduleEditor({ value, onChange, disabled = false, idPr
 
   return (
     <div className="space-y-3">
-      <div
-        role="radiogroup"
-        aria-label="How often"
-        className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+      <SegmentedControl
+        value={value.type}
+        onChange={(type) => onChange({ ...value, type })}
+        label="How often"
+        size="sm"
+        layout="fill"
+        isDisabled={disabled}
       >
-        {OPTIONS.map(({ type, label }) => {
-          const active = value.type === type;
-          return (
-            <button
-              key={type}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              disabled={disabled}
-              onClick={() => onChange({ ...value, type })}
-              className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition disabled:opacity-50 ${
-                active
-                  ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)]/10 text-[var(--color-brand-400)]'
-                  : 'border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:border-[var(--color-brand-500)]/40'
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+        {OPTIONS.map(({ type, label }) => (
+          <SegmentedControlItem key={type} value={type} label={label} />
+        ))}
+      </SegmentedControl>
 
       {value.type === SCHEDULE_TYPES.WEEKDAYS && (
         <div>
@@ -69,21 +61,17 @@ export default function ScheduleEditor({ value, onChange, disabled = false, idPr
             {WEEKDAYS.map(({ day, short, long }) => {
               const active = value.days.includes(day);
               return (
-                <button
+                <Button
                   key={day}
-                  type="button"
+                  label={short}
+                  variant={active ? 'primary' : 'secondary'}
+                  size="sm"
                   aria-pressed={active}
                   aria-label={long}
-                  disabled={disabled}
                   onClick={() => toggleDay(day)}
-                  className={`h-10 w-12 rounded-lg border text-xs font-semibold transition disabled:opacity-50 ${
-                    active
-                      ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)]/15 text-[var(--color-brand-400)]'
-                      : 'border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-muted)] hover:border-[var(--color-brand-500)]/40'
-                  }`}
-                >
-                  {short}
-                </button>
+                  isDisabled={disabled}
+                  className="min-w-11"
+                />
               );
             })}
           </div>
@@ -92,15 +80,14 @@ export default function ScheduleEditor({ value, onChange, disabled = false, idPr
 
       {value.type === SCHEDULE_TYPES.WEEKLY_TARGET && (
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            aria-label="Fewer times per week"
-            disabled={disabled || value.target <= MIN_WEEKLY_TARGET}
+          <IconButton
+            label="Fewer times per week"
+            icon={<Minus className="h-4 w-4" aria-hidden="true" />}
+            variant="secondary"
+            size="md"
+            isDisabled={disabled || value.target <= MIN_WEEKLY_TARGET}
             onClick={() => setTarget(value.target - 1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] transition hover:border-[var(--color-brand-500)]/40 disabled:opacity-40"
-          >
-            <Minus className="h-4 w-4" />
-          </button>
+          />
 
           <p
             id={`${idPrefix}-target`}
@@ -110,15 +97,14 @@ export default function ScheduleEditor({ value, onChange, disabled = false, idPr
             {value.target} {value.target === 1 ? 'time' : 'times'} a week
           </p>
 
-          <button
-            type="button"
-            aria-label="More times per week"
-            disabled={disabled || value.target >= MAX_WEEKLY_TARGET}
+          <IconButton
+            label="More times per week"
+            icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+            variant="secondary"
+            size="md"
+            isDisabled={disabled || value.target >= MAX_WEEKLY_TARGET}
             onClick={() => setTarget(value.target + 1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] transition hover:border-[var(--color-brand-500)]/40 disabled:opacity-40"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
+          />
         </div>
       )}
 

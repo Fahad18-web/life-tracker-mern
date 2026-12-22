@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   RefreshCw,
   Ban,
   CheckCircle2,
   Circle,
-  Sparkles
+  Link2
 } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
 import { fetchPairs } from '../../api/habitReplacementAPI';
 import { visiblePairs } from '../../utils/trackedHabits';
 
@@ -119,10 +120,14 @@ export default function ReplacementCoach({ good, bad, customStates, tracked }) {
 
   if (pairs.length === 0) {
     return (
-      <div className="lt-card-muted flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card
+        variant="muted"
+        padding={4}
+        className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div className="flex items-start gap-3">
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-brand-600)]/12 text-[var(--color-brand-400)]">
-            <Sparkles className="h-5 w-5" aria-hidden />
+            <Link2 className="h-5 w-5" aria-hidden />
           </span>
           <div>
             <p className="text-sm font-semibold text-[var(--color-text)]">
@@ -134,14 +139,15 @@ export default function ReplacementCoach({ good, bad, customStates, tracked }) {
             </p>
           </div>
         </div>
-        <Link
-          to="/replacements"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-brand-600)] px-3.5 py-2 text-sm font-semibold text-white no-underline hover:bg-[var(--color-brand-500)]"
-        >
-          Create a pair
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
-      </div>
+        <Button
+          href="/replacements"
+          label="Create a pair"
+          variant="primary"
+          size="md"
+          endContent={<ArrowRight className="h-4 w-4" aria-hidden />}
+          className="shrink-0"
+        />
+      </Card>
     );
   }
 
@@ -156,78 +162,80 @@ export default function ReplacementCoach({ good, bad, customStates, tracked }) {
   };
 
   return (
-    <section className="lt-card border-[var(--color-brand-500)]/20">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-brand-600)]/12 text-[var(--color-brand-400)]">
-            <RefreshCw className="h-4 w-4" aria-hidden />
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--color-text)]">
-              Today&apos;s replacements
-            </h2>
-            <p className="mt-0.5 max-w-md text-xs leading-relaxed text-[var(--color-text-secondary)]">
-              Avoid one hard habit and do its replacement. This tracks pairs —
-              separate from your letter grade.
-            </p>
+    <section>
+      <Card padding={4} className="border-[var(--color-brand-500)]/20">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-brand-600)]/12 text-[var(--color-brand-400)]">
+              <RefreshCw className="h-4 w-4" aria-hidden />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--color-text)]">
+                Today&apos;s replacements
+              </h2>
+              <p className="mt-0.5 max-w-md text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                Avoid one hard habit and do its replacement. This tracks pairs —
+                separate from your letter grade.
+              </p>
+            </div>
           </div>
+          <Button
+            href="/replacements"
+            label="Manage pairs"
+            variant="ghost"
+            size="sm"
+            endContent={<ArrowRight className="h-3.5 w-3.5" aria-hidden />}
+          />
         </div>
-        <Link
-          to="/replacements"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brand-400)] no-underline hover:text-[var(--color-brand-300)]"
-        >
-          Manage pairs
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-        </Link>
-      </div>
 
-      <ul className="space-y-3">
-        {pairs.slice(0, 5).map((pair) => {
-          const avoided = resolveBadAvoided(pair);
-          const done = resolveGoodDone(pair);
-          const requireBoth = pair.rules?.requireBoth !== false;
-          const meta = statusMeta(avoided, done, requireBoth);
+        <ul className="space-y-3">
+          {pairs.slice(0, 5).map((pair) => {
+            const avoided = resolveBadAvoided(pair);
+            const done = resolveGoodDone(pair);
+            const requireBoth = pair.rules?.requireBoth !== false;
+            const meta = statusMeta(avoided, done, requireBoth);
 
-          return (
-            <li
-              key={pair._id}
-              className={`rounded-[var(--radius-card)] border p-3 sm:p-3.5 ${meta.border} ${meta.bg}`}
-            >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-2">
-                <SidePanel
-                  variant="avoid"
-                  label={pair.badHabitLabel}
-                  active={avoided}
-                  activeText="Avoided today"
-                  idleText="Still in play"
-                />
+            return (
+              <li
+                key={pair._id}
+                className={`rounded-[var(--radius-card)] border p-3 sm:p-3.5 ${meta.border} ${meta.bg}`}
+              >
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-2">
+                  <SidePanel
+                    variant="avoid"
+                    label={pair.badHabitLabel}
+                    active={avoided}
+                    activeText="Avoided today"
+                    idleText="Still in play"
+                  />
 
-                <div
-                  className="flex shrink-0 items-center justify-center py-0.5 sm:px-1"
-                  aria-hidden
-                >
-                  <ArrowRight className="h-4 w-4 rotate-90 text-[var(--color-brand-400)] sm:rotate-0" />
+                  <div
+                    className="flex shrink-0 items-center justify-center py-0.5 sm:px-1"
+                    aria-hidden
+                  >
+                    <ArrowRight className="h-4 w-4 rotate-90 text-[var(--color-brand-400)] sm:rotate-0" />
+                  </div>
+
+                  <SidePanel
+                    variant="do"
+                    label={pair.goodHabitLabel}
+                    active={done}
+                    activeText="Done today"
+                    idleText="Not yet"
+                  />
                 </div>
 
-                <SidePanel
-                  variant="do"
-                  label={pair.goodHabitLabel}
-                  active={done}
-                  activeText="Done today"
-                  idleText="Not yet"
-                />
-              </div>
-
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)]/60 pt-2.5">
-                <p className={`text-xs font-semibold ${meta.tone}`}>{meta.label}</p>
-                <p className="text-xs text-[var(--color-text-secondary)]">
-                  {meta.tip}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)]/60 pt-2.5">
+                  <p className={`text-xs font-semibold ${meta.tone}`}>{meta.label}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)]">
+                    {meta.tip}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
     </section>
   );
 }
