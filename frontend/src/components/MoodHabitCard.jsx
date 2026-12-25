@@ -1,5 +1,6 @@
 import { SmilePlus } from 'lucide-react';
 import { describeMoodHabitPattern } from '../utils/moodHabitPattern';
+import { resolveHabitIcon } from '../utils/habitIcons';
 
 /**
  * Mood on the days a habit was done versus not done (last 90 days).
@@ -38,14 +39,22 @@ export default function MoodHabitCard({ pattern }) {
       {summary.items.length > 0 && (
         <>
           <ul className="mt-4 space-y-3">
-            {summary.items.map((item) => (
-              <li
-                key={`${item.kind}-${item.key}`}
-                className="flex items-start gap-3 rounded-xl bg-[var(--color-bg)]/50 p-3"
-              >
-                <span className="text-lg leading-none" aria-hidden="true">{item.emoji}</span>
+            {summary.items.map((item) => {
+              const HabitIcon = resolveHabitIcon({
+                key: item.key,
+                emoji: item.emoji,
+                kind: item.kind
+              });
+              return (
+                <li
+                  key={`${item.kind}-${item.key}`}
+                  className="flex items-start gap-3 rounded-xl bg-[var(--color-bg)]/50 p-3"
+                >
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface)] text-[var(--color-brand-400)]">
+                    <HabitIcon className="h-4 w-4" aria-hidden="true" />
+                  </span>
 
-                <div className="min-w-0">
+                  <div className="min-w-0">
                   <p className="text-sm leading-relaxed text-[var(--color-text)]">{item.text}</p>
                   <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
                     Based on {item.done} {item.done === 1 ? 'day' : 'days'} with and{' '}
@@ -53,7 +62,8 @@ export default function MoodHabitCard({ pattern }) {
                   </p>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
 
           <p className="mt-3 text-[11px] text-[var(--color-text-muted)]">

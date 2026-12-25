@@ -82,7 +82,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     clearSession();
     setUser(null);
-    toast('Logged out successfully', { icon: '👋' });
+    toast('Logged out successfully');
   };
 
   const updateUser = (nextUser) => {

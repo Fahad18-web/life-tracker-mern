@@ -19,6 +19,7 @@ import { updatePrefs } from '../api/authAPI';
 import { completeOnboarding } from '../api/userAPI';
 import { useAuth } from '../contexts/AuthContext';
 import { GOOD_HABITS, BAD_HABITS } from '../utils/habitCatalog';
+import { resolveHabitIcon } from '../utils/habitIcons';
 import { toggleKey, selectionFromChoice } from '../utils/trackedHabits';
 import {
   MAX_ONBOARDING_CUSTOM, addCustomDraft, removeCustomDraft, canContinueFromHabits,
@@ -34,18 +35,28 @@ function HabitPicker({ title, items, chosen, onToggle, variant }) {
     <VStack gap={2}>
       <Text type="label" color="secondary">{title}</Text>
       <HStack gap={2} wrap>
-        {items.map((h) => (
-          <SelectableCard
-            key={h.key}
-            label={h.label}
-            isSelected={chosen.includes(h.key)}
-            onChange={() => onToggle(h.key)}
-            padding={2}
-            variant={chosen.includes(h.key) ? variant : 'default'}
-          >
-            <Text size="sm">{h.emoji} {h.label}</Text>
-          </SelectableCard>
-        ))}
+        {items.map((h) => {
+          const HabitIcon = resolveHabitIcon({
+            key: h.key,
+            emoji: h.emoji,
+            kind: variant === 'red' ? 'bad' : 'good'
+          });
+          return (
+            <SelectableCard
+              key={h.key}
+              label={h.label}
+              isSelected={chosen.includes(h.key)}
+              onChange={() => onToggle(h.key)}
+              padding={2}
+              variant={chosen.includes(h.key) ? variant : 'default'}
+            >
+              <HStack gap={1.5} align="center">
+                <HabitIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Text size="sm">{h.label}</Text>
+              </HStack>
+            </SelectableCard>
+          );
+        })}
       </HStack>
     </VStack>
   );
@@ -187,14 +198,18 @@ export default function Onboarding() {
                 </HStack>
                 {customDrafts.length > 0 && (
                   <HStack gap={2} wrap>
-                    {customDrafts.map((d) => (
-                      <HStack key={d.name} gap={1} align="center">
-                        <Text size="sm">{d.emoji} {d.name}</Text>
-                        <IconButton label={`Remove ${d.name}`} variant="ghost" size="sm"
-                          icon={<X className="h-3 w-3" />}
-                          onClick={() => setCustomDrafts((c) => removeCustomDraft(c, d.name))} />
-                      </HStack>
-                    ))}
+                    {customDrafts.map((d) => {
+                      const DraftIcon = resolveHabitIcon({ emoji: d.emoji, kind: d.type });
+                      return (
+                        <HStack key={d.name} gap={1} align="center">
+                          <DraftIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <Text size="sm">{d.name}</Text>
+                          <IconButton label={`Remove ${d.name}`} variant="ghost" size="sm"
+                            icon={<X className="h-3 w-3" />}
+                            onClick={() => setCustomDrafts((c) => removeCustomDraft(c, d.name))} />
+                        </HStack>
+                      );
+                    })}
                   </HStack>
                 )}
               </VStack>
@@ -215,23 +230,35 @@ export default function Onboarding() {
               <VStack gap={2}>
                 <Text type="label" color="secondary">Bad habit</Text>
                 <HStack gap={2} wrap>
-                  {options.bad.map((o) => (
-                    <SelectableCard key={o.key} label={o.label} isSelected={badValue === o.key}
-                      onChange={() => setBad(o.key)} padding={2} variant={badValue === o.key ? 'red' : 'default'}>
-                      <Text size="sm">{o.emoji} {o.label}</Text>
-                    </SelectableCard>
-                  ))}
+                  {options.bad.map((o) => {
+                    const BadIcon = resolveHabitIcon({ key: o.key, emoji: o.emoji, kind: 'bad' });
+                    return (
+                      <SelectableCard key={o.key} label={o.label} isSelected={badValue === o.key}
+                        onChange={() => setBad(o.key)} padding={2} variant={badValue === o.key ? 'red' : 'default'}>
+                        <HStack gap={1.5} align="center">
+                          <BadIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <Text size="sm">{o.label}</Text>
+                        </HStack>
+                      </SelectableCard>
+                    );
+                  })}
                 </HStack>
               </VStack>
               <VStack gap={2}>
                 <Text type="label" color="secondary">Replace with</Text>
                 <HStack gap={2} wrap>
-                  {options.good.map((o) => (
-                    <SelectableCard key={o.key} label={o.label} isSelected={goodValue === o.key}
-                      onChange={() => setGood(o.key)} padding={2} variant={goodValue === o.key ? 'green' : 'default'}>
-                      <Text size="sm">{o.emoji} {o.label}</Text>
-                    </SelectableCard>
-                  ))}
+                  {options.good.map((o) => {
+                    const GoodIcon = resolveHabitIcon({ key: o.key, emoji: o.emoji, kind: 'good' });
+                    return (
+                      <SelectableCard key={o.key} label={o.label} isSelected={goodValue === o.key}
+                        onChange={() => setGood(o.key)} padding={2} variant={goodValue === o.key ? 'green' : 'default'}>
+                        <HStack gap={1.5} align="center">
+                          <GoodIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <Text size="sm">{o.label}</Text>
+                        </HStack>
+                      </SelectableCard>
+                    );
+                  })}
                 </HStack>
               </VStack>
               <HStack gap={2} wrap>

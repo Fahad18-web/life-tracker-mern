@@ -22,7 +22,7 @@ export const useEntries = () => {
     try {
       const res = await saveEntry(data);
       await loadEntries();
-      toast.success('Entry saved! Keep going 🌱');
+      toast.success('Entry saved! Keep going');
       return res.data.entry;
     } catch (err) {
       toast.error(err.response?.data?.message || 'Save failed');

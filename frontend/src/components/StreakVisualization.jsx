@@ -2,6 +2,7 @@ import { Flame } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { getDateKey } from '../utils/dateKey';
 import { buildStreakRows } from '../utils/streakRows';
+import { resolveHabitIcon } from '../utils/habitIcons';
 
 const GRADE_FILL = {
   A: 'bg-[var(--color-success)]',
@@ -119,12 +120,18 @@ export default function StreakVisualization({
                   ? 'bg-[var(--color-danger)]'
                   : 'bg-[var(--color-warning)]';
 
+              const HabitIcon = resolveHabitIcon({
+                key: h.id,
+                emoji: h.emoji,
+                kind: h.kind
+              });
+
               return (
                 <li key={h.id}>
                   <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-medium text-[var(--color-text-secondary)]">
-                      {h.emoji ? `${h.emoji} ` : ''}
-                      {h.label}
+                    <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-medium text-[var(--color-text-secondary)]">
+                      <HabitIcon className="h-3.5 w-3.5 shrink-0 text-[var(--color-brand-400)]" aria-hidden="true" />
+                      <span className="truncate">{h.label}</span>
                       {h.scheduleText && (
                         <span className="ml-1 text-[10px] text-[var(--color-text-muted)]">
                           ({h.scheduleText})

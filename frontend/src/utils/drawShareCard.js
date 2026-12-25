@@ -46,7 +46,7 @@ export function drawShareCard({
   // Brand
   ctx.fillStyle = '#2dd4bf';
   ctx.font = '600 36px system-ui, sans-serif';
-  ctx.fillText('🌿 LifeTracker', 110, 150);
+  ctx.fillText('LifeTracker', 110, 150);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '400 28px system-ui, sans-serif';

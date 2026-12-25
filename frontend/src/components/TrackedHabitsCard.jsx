@@ -10,6 +10,7 @@ import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { updatePrefs } from '../api/authAPI';
 import { useAuth } from '../contexts/AuthContext';
 import { GOOD_HABITS, BAD_HABITS } from '../utils/habitCatalog';
+import { resolveHabitIcon } from '../utils/habitIcons';
 import {
   resolveTracked,
   toggleKey,
@@ -23,18 +24,28 @@ function Group({ title, items, chosen, onToggle, variant }) {
     <VStack gap={2}>
       <Text type="label" color="secondary">{title}</Text>
       <HStack gap={2} wrap>
-        {items.map((h) => (
-          <SelectableCard
-            key={h.key}
-            label={h.label}
-            isSelected={chosen.includes(h.key)}
-            onChange={() => onToggle(h.key)}
-            padding={2}
-            variant={chosen.includes(h.key) ? variant : 'default'}
-          >
-            <Text size="sm">{h.emoji} {h.label}</Text>
-          </SelectableCard>
-        ))}
+        {items.map((h) => {
+          const HabitIcon = resolveHabitIcon({
+            key: h.key,
+            emoji: h.emoji,
+            kind: variant === 'red' ? 'bad' : 'good'
+          });
+          return (
+            <SelectableCard
+              key={h.key}
+              label={h.label}
+              isSelected={chosen.includes(h.key)}
+              onChange={() => onToggle(h.key)}
+              padding={2}
+              variant={chosen.includes(h.key) ? variant : 'default'}
+            >
+              <HStack gap={1.5} align="center">
+                <HabitIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Text size="sm">{h.label}</Text>
+              </HStack>
+            </SelectableCard>
+          );
+        })}
       </HStack>
     </VStack>
   );

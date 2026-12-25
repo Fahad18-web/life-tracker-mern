@@ -1,5 +1,6 @@
 import { ListChecks } from 'lucide-react';
 import { describeCustomHabitInsights } from '../utils/customHabitInsights';
+import { resolveHabitIcon } from '../utils/habitIcons';
 
 const TREND_CLASS = {
   better: 'text-[var(--color-success)]',
@@ -43,13 +44,21 @@ export default function CustomHabitInsightsCard({ data }) {
 
       {summary.items.length > 0 && (
         <ul className="mt-4 space-y-3">
-          {summary.items.map((item) => (
+          {summary.items.map((item) => {
+            const HabitIcon = resolveHabitIcon({
+              key: item.key,
+              emoji: item.emoji,
+              kind: item.kind
+            });
+            return (
             <li
               key={`${item.kind}-${item.key}`}
               className="rounded-xl bg-[var(--color-bg)]/50 p-3"
             >
               <div className="flex items-center gap-3">
-                <span className="text-lg leading-none" aria-hidden="true">{item.emoji}</span>
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface)] text-[var(--color-brand-400)]">
+                  <HabitIcon className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <p className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-text)]">
                   {item.name}
                   {item.kind === 'bad' && (
@@ -93,7 +102,8 @@ export default function CustomHabitInsightsCard({ data }) {
                 <p className="mt-1 text-xs text-[var(--color-text-secondary)]">{item.weekdayText}</p>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </section>
