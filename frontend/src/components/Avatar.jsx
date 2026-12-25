@@ -1,5 +1,5 @@
 import { Avatar as AstryxAvatar } from '@astryxdesign/core/Avatar';
-import { AVATAR_PRESETS } from '../config/avatarPresets';
+import { getAvatarUrl } from '../config/avatarPresets';
 
 const SUPPORTED_NUMERIC_SIZES = [16, 20, 24, 32, 36, 40, 48, 60, 64, 72, 96, 128, 144, 180];
 
@@ -11,8 +11,7 @@ function toAstryxSize(size) {
 }
 
 /**
- * Astryx initials avatar. A selected preset supplies the displayed initials;
- * without one, the user's name is used.
+ * Astryx Avatar with a bundled local illustration or the user's initials.
  */
 export default function Avatar({
   avatar,
@@ -21,11 +20,10 @@ export default function Avatar({
   tooltip = false,
   className = ''
 }) {
-  const preset = AVATAR_PRESETS.find((item) => item.id === avatar);
-
   return (
     <AstryxAvatar
-      name={preset?.label || name}
+      src={getAvatarUrl(avatar) || undefined}
+      name={name}
       size={toAstryxSize(size)}
       shape="circle"
       tooltip={tooltip}
