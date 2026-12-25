@@ -282,6 +282,14 @@ class AuthService {
       allowed.themePreset = updates.themePreset;
     }
 
+    if (updates.activeStatusEnabled !== undefined) {
+      if (typeof updates.activeStatusEnabled !== 'boolean') {
+        throw new AppError('activeStatusEnabled must be true or false.', 400);
+      }
+
+      allowed.activeStatusEnabled = updates.activeStatusEnabled;
+    }
+
     if (updates.dailyReminderEnabled !== undefined) {
       allowed.dailyReminderEnabled = Boolean(updates.dailyReminderEnabled);
     }

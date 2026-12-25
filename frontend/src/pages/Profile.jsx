@@ -314,6 +314,10 @@ export default function Profile() {
               avatar={profile?.avatar}
               name={profile?.name}
               size={64}
+              isActive={
+                Boolean(profile) &&
+                profile.preferences?.activeStatusEnabled !== false
+              }
             />
           </div>
 

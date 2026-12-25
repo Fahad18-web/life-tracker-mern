@@ -50,17 +50,32 @@ test('a theme change writes only that key', async (t) => {
 test('several preferences are each written as their own key', async (t) => {
   const state = useUser(t);
   await authService.updatePreferences('u1', {
-    theme: 'dark', themePreset: 'ocean', dailyReminderEnabled: true, dailyReminderHour: 19
+    theme: 'dark',
+    themePreset: 'ocean',
+    activeStatusEnabled: false,
+    dailyReminderEnabled: true,
+    dailyReminderHour: 19
   });
 
   assert.deepEqual(state.updates[0].update, {
     $set: {
       'preferences.theme': 'dark',
       'preferences.themePreset': 'ocean',
+      'preferences.activeStatusEnabled': false,
       'preferences.dailyReminderEnabled': true,
       'preferences.dailyReminderHour': 19
     }
   });
+});
+
+test('active status is enabled by default', () => {
+  const user = new User({
+    name: 'A',
+    email: 'a@example.com',
+    passwordHash: 'x'
+  });
+
+  assert.equal(user.preferences.activeStatusEnabled, true);
 });
 
 test('the whole preferences object is never replaced', async (t) => {
@@ -98,6 +113,7 @@ test('custom habits are normalised as before and written as one key', async (t) 
 for (const [label, body] of [
   ['an invalid theme', { theme: 'neon' }],
   ['an invalid theme preset', { themePreset: 'pink' }],
+  ['an invalid active status value', { activeStatusEnabled: 'false' }],
   ['a reminder hour of 24', { dailyReminderHour: 24 }],
   ['a fractional reminder hour', { dailyReminderHour: 7.5 }],
   ['a negative reminder hour', { dailyReminderHour: -1 }]

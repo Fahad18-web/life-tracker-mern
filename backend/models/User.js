@@ -83,6 +83,10 @@ const UserSchema = new mongoose.Schema({
       enum: ['teal', 'ocean', 'amber', 'forest', 'rose', 'ember'],
       default: 'teal'
     },
+    activeStatusEnabled: {
+      type: Boolean,
+      default: true
+    },
     dailyReminderEnabled: {
       type: Boolean,
       default: false

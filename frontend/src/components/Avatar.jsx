@@ -1,4 +1,4 @@
-import { Avatar as AstryxAvatar } from '@astryxdesign/core/Avatar';
+import { Avatar as AstryxAvatar, AvatarStatusDot } from '@astryxdesign/core/Avatar';
 import { getAvatarUrl } from '../config/avatarPresets';
 
 const SUPPORTED_NUMERIC_SIZES = [16, 20, 24, 32, 36, 40, 48, 60, 64, 72, 96, 128, 144, 180];
@@ -17,6 +17,7 @@ export default function Avatar({
   avatar,
   name = 'U',
   size = 36,
+  isActive = false,
   tooltip = false,
   className = ''
 }) {
@@ -26,6 +27,11 @@ export default function Avatar({
       name={name}
       size={toAstryxSize(size)}
       shape="circle"
+      status={
+        isActive
+          ? <AvatarStatusDot variant="success" label="Active in app" />
+          : undefined
+      }
       tooltip={tooltip}
       className={className}
     />

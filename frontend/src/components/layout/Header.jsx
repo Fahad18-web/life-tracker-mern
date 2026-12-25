@@ -48,6 +48,8 @@ export default function Header() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const showActiveStatus =
+    Boolean(user) && user.preferences?.activeStatusEnabled !== false;
 
   useEffect(() => {
     setMenuOpen(false);
@@ -156,7 +158,12 @@ export default function Header() {
                   aria-label="Account menu"
                   className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)]/60 py-0.5 pl-0.5 pr-2 text-[var(--color-text-secondary)] transition hover:border-[var(--color-border-hover)] hover:text-[var(--color-text)] aria-expanded:border-[var(--color-brand-500)]/60"
                 >
-                  <Avatar avatar={user?.avatar} name={user?.name} size={28} />
+                  <Avatar
+                    avatar={user?.avatar}
+                    name={user?.name}
+                    size={28}
+                    isActive={showActiveStatus}
+                  />
                   <ChevronDown className="h-3.5 w-3.5 opacity-75" />
                 </button>
               )}
@@ -238,7 +245,12 @@ export default function Header() {
             onClick={() => setMenuOpen(false)}
             className="flex items-center gap-3 rounded-xl px-2 py-2.5 text-left no-underline transition hover:bg-[var(--color-surface-2)]"
           >
-            <Avatar avatar={user?.avatar} name={user?.name} size={36} />
+            <Avatar
+              avatar={user?.avatar}
+              name={user?.name}
+              size={36}
+              isActive={showActiveStatus}
+            />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-[var(--color-text)]">
                 {user?.name || 'User'}

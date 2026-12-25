@@ -10,12 +10,14 @@ import {
   Clock3,
   Smartphone,
   Database,
-  Sparkles
+  Sparkles,
+  CircleUserRound
 } from 'lucide-react';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Divider } from '@astryxdesign/core/Divider';
+import { Switch } from '@astryxdesign/core/Switch';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { updatePrefs } from '../api/authAPI';
@@ -35,6 +37,7 @@ export default function Settings() {
 
   const reminderOn = Boolean(user?.preferences?.dailyReminderEnabled);
   const reminderHour = Number(user?.preferences?.dailyReminderHour ?? 20);
+  const activeStatusOn = user?.preferences?.activeStatusEnabled !== false;
 
   const persist = async (partial, successMsg = 'Saved') => {
     if (!user) return;
@@ -73,6 +76,13 @@ export default function Settings() {
 
   const handleReminderHour = async (hour) => {
     await persist({ dailyReminderHour: Number(hour) }, 'Reminder time saved');
+  };
+
+  const handleActiveStatusToggle = async (enabled) => {
+    await persist(
+      { activeStatusEnabled: enabled },
+      enabled ? 'Active status enabled' : 'Active status hidden'
+    );
   };
 
   const handleExport = async (format) => {
@@ -248,6 +258,28 @@ export default function Settings() {
               </button>
             );
           })}
+        </div>
+      </Card>
+
+      <Card padding={5}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-500)]/12">
+              <CircleUserRound className="h-4 w-4 text-[var(--color-brand-400)]" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--color-text)]">Active status</h2>
+              <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+                Show an active dot on your avatar while you are signed in. You can turn it off any time.
+              </p>
+            </div>
+          </div>
+          <Switch
+            label="Show active status"
+            value={activeStatusOn}
+            isDisabled={!user || saving}
+            onChange={handleActiveStatusToggle}
+          />
         </div>
       </Card>
 
