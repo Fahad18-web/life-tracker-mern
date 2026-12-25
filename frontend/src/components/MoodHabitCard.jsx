@@ -1,4 +1,5 @@
 import { SmilePlus } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
 import { describeMoodHabitPattern } from '../utils/moodHabitPattern';
 import { resolveHabitIcon } from '../utils/habitIcons';
 
@@ -13,28 +14,28 @@ export default function MoodHabitCard({ pattern }) {
   return (
     <section
       aria-labelledby="mood-habit-title"
-      className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
-        <SmilePlus
-          className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-400)]"
-          aria-hidden="true"
-        />
+      <Card padding={4}>
+        <div className="flex items-start gap-3">
+          <SmilePlus
+            className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-400)]"
+            aria-hidden="true"
+          />
 
-        <div className="min-w-0">
-          <h2
-            id="mood-habit-title"
-            className="text-sm font-semibold text-[var(--color-text)]"
-          >
-            Mood and habits
-          </h2>
+          <div className="min-w-0">
+            <h2
+              id="mood-habit-title"
+              className="text-sm font-semibold text-[var(--color-text)]"
+            >
+              Mood and habits
+            </h2>
 
-          <p className="mt-1 text-sm text-[var(--color-text)]">{summary.headline}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
-            {summary.detail}
-          </p>
+            <p className="mt-1 text-sm text-[var(--color-text)]">{summary.headline}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+              {summary.detail}
+            </p>
+          </div>
         </div>
-      </div>
 
       {summary.items.length > 0 && (
         <>
@@ -55,13 +56,13 @@ export default function MoodHabitCard({ pattern }) {
                   </span>
 
                   <div className="min-w-0">
-                  <p className="text-sm leading-relaxed text-[var(--color-text)]">{item.text}</p>
-                  <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
-                    Based on {item.done} {item.done === 1 ? 'day' : 'days'} with and{' '}
-                    {item.notDone} {item.notDone === 1 ? 'day' : 'days'} without
-                  </p>
-                </div>
-              </li>
+                    <p className="text-sm leading-relaxed text-[var(--color-text)]">{item.text}</p>
+                    <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
+                      Based on {item.done} {item.done === 1 ? 'day' : 'days'} with and{' '}
+                      {item.notDone} {item.notDone === 1 ? 'day' : 'days'} without
+                    </p>
+                  </div>
+                </li>
               );
             })}
           </ul>
@@ -71,6 +72,7 @@ export default function MoodHabitCard({ pattern }) {
           </p>
         </>
       )}
+      </Card>
     </section>
   );
 }

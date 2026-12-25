@@ -1,4 +1,5 @@
 import { CalendarRange } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
 import { buildWeekdayRows, describeWeekdayPattern } from '../utils/weekdayPattern';
 
 /**
@@ -13,28 +14,28 @@ export default function WeekdayPatternCard({ pattern }) {
   return (
     <section
       aria-labelledby="weekday-pattern-title"
-      className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
-        <CalendarRange
-          className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-400)]"
-          aria-hidden="true"
-        />
+      <Card padding={4}>
+        <div className="flex items-start gap-3">
+          <CalendarRange
+            className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-400)]"
+            aria-hidden="true"
+          />
 
-        <div className="min-w-0">
-          <h2
-            id="weekday-pattern-title"
-            className="text-sm font-semibold text-[var(--color-text)]"
-          >
-            Your week at a glance
-          </h2>
+          <div className="min-w-0">
+            <h2
+              id="weekday-pattern-title"
+              className="text-sm font-semibold text-[var(--color-text)]"
+            >
+              Your week at a glance
+            </h2>
 
-          <p className="mt-1 text-sm text-[var(--color-text)]">{summary.headline}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
-            {summary.detail}
-          </p>
+            <p className="mt-1 text-sm text-[var(--color-text)]">{summary.headline}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+              {summary.detail}
+            </p>
+          </div>
         </div>
-      </div>
 
       {hasData && (
         <>
@@ -87,6 +88,7 @@ export default function WeekdayPatternCard({ pattern }) {
           </p>
         </>
       )}
+      </Card>
     </section>
   );
 }

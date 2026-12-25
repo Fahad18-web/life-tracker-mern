@@ -1,6 +1,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Sunrise, Moon, Save } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import toast from 'react-hot-toast';
 import { getRitual, saveRitual } from '../api/ritualAPI';
 import { useAuth } from '../contexts/AuthContext';
@@ -46,8 +50,8 @@ export default function DailyRitualCard({ date: providedDate } = {}) {
     load();
   }, [load]);
 
-  const onChange = (key) => (e) => {
-    setForm((prev) => ({ ...prev, [key]: e.target.value }));
+  const onChange = (key) => (value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
   };
 
   const saveMorning = async (e) => {
@@ -106,14 +110,11 @@ export default function DailyRitualCard({ date: providedDate } = {}) {
     }
   };
 
-  const fieldClass =
-    'mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand-500)]';
-
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-sm text-[var(--color-text-muted)]">
+      <Card padding={5} className="text-sm text-[var(--color-text-muted)]">
         Loading ritual…
-      </div>
+      </Card>
     );
   }
 
@@ -122,130 +123,107 @@ export default function DailyRitualCard({ date: providedDate } = {}) {
       {/* Morning */}
       <form
         onSubmit={saveMorning}
-        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
       >
-        <div className="mb-3 flex items-center gap-2">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-warning)]/15 text-[var(--color-warning)]">
-            <Sunrise className="h-4 w-4" />
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--color-text)]">
-              Morning plan
-            </h2>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              One intention for today (2 minutes)
-            </p>
+        <Card padding={5}>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-warning)]/15 text-[var(--color-warning)]">
+              <Sunrise className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--color-text)]">
+                Morning plan
+              </h2>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                One intention for today (2 minutes)
+              </p>
+            </div>
           </div>
-        </div>
 
-        <label
-          htmlFor="morning-plan"
-          className="text-xs font-medium text-[var(--color-text-secondary)]"
-        >
-          Today I will…
-        </label>
-        <textarea
-          id="morning-plan"
-          rows={2}
-          maxLength={300}
-          value={form.morningPlan}
-          onChange={onChange('morningPlan')}
-          placeholder="e.g. Ship focus API + 45 min deep coding"
-          className={fieldClass}
-        />
-        <button
-          type="submit"
-          disabled={savingMorning}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-600)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-        >
-          <Save className="h-4 w-4" />
-          {savingMorning ? 'Saving…' : 'Save plan'}
-        </button>
+          <TextArea
+            id="morning-plan"
+            label="Today I will…"
+            rows={2}
+            htmlMaxLength={300}
+            value={form.morningPlan}
+            onChange={onChange('morningPlan')}
+            placeholder="e.g. Ship focus API + 45 min deep coding"
+          />
+          <Button
+            type="submit"
+            label={savingMorning ? 'Saving plan…' : 'Save plan'}
+            icon={<Save className="h-4 w-4" aria-hidden="true" />}
+            variant="primary"
+            size="sm"
+            isLoading={savingMorning}
+            isDisabled={savingMorning}
+            className="mt-3"
+          />
+        </Card>
       </form>
 
       {/* Night */}
       <form
         onSubmit={saveNight}
-        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
       >
-        <div className="mb-3 flex items-center gap-2">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-            <Moon className="h-4 w-4" />
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--color-text)]">
-              Night review
-            </h2>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Close the day in 2 minutes
-            </p>
+        <Card padding={5}>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--color-text)]">
+                Night review
+              </h2>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                Close the day in 2 minutes
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="space-y-3">
-          <div>
-            <label
-              htmlFor="night-win"
-              className="text-xs font-medium text-[var(--color-text-secondary)]"
-            >
-              What went well?
-            </label>
-            <textarea
+          <div className="space-y-3">
+            <TextArea
               id="night-win"
+              label="What went well?"
               rows={2}
-              maxLength={300}
+              htmlMaxLength={300}
               value={form.nightWin}
               onChange={onChange('nightWin')}
               placeholder="One win, even small"
-              className={fieldClass}
             />
-          </div>
 
-          <div>
-            <label
-              htmlFor="night-blocker"
-              className="text-xs font-medium text-[var(--color-text-secondary)]"
-            >
-              What got in the way?
-            </label>
-            <textarea
+            <TextArea
               id="night-blocker"
+              label="What got in the way?"
               rows={2}
-              maxLength={300}
+              htmlMaxLength={300}
               value={form.nightBlocker}
               onChange={onChange('nightBlocker')}
               placeholder="Distraction, energy, unclear task…"
-              className={fieldClass}
             />
-          </div>
 
-          <div>
-            <label
-              htmlFor="tomorrow-target"
-              className="text-xs font-medium text-[var(--color-text-secondary)]"
-            >
-              Tomorrow&apos;s #1 target
-            </label>
-            <input
+            <TextInput
               id="tomorrow-target"
+              label="Tomorrow’s #1 target"
               type="text"
-              maxLength={200}
+              size="md"
+              width="100%"
               value={form.tomorrowTarget}
-              onChange={onChange('tomorrowTarget')}
+              onChange={(value) => onChange('tomorrowTarget')(value.slice(0, 200))}
               placeholder="Single most important outcome"
-              className={fieldClass}
             />
           </div>
-        </div>
 
-        <button
-          type="submit"
-          disabled={savingNight}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-600)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-        >
-          <Save className="h-4 w-4" />
-          {savingNight ? 'Saving…' : 'Save review'}
-        </button>
+          <Button
+            type="submit"
+            label={savingNight ? 'Saving review…' : 'Save review'}
+            icon={<Save className="h-4 w-4" aria-hidden="true" />}
+            variant="primary"
+            size="sm"
+            isLoading={savingNight}
+            isDisabled={savingNight}
+            className="mt-3"
+          />
+        </Card>
       </form>
     </section>
   );

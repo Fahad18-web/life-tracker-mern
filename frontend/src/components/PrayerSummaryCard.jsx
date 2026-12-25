@@ -1,4 +1,6 @@
 import { Moon } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { describePrayerSummary } from '../utils/prayers';
 
 /**
@@ -11,18 +13,18 @@ export default function PrayerSummaryCard({ summary }) {
   return (
     <section
       aria-labelledby="prayer-summary-title"
-      className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
-        <Moon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-400)]" aria-hidden="true" />
-        <div className="min-w-0">
-          <h2 id="prayer-summary-title" className="text-sm font-semibold text-[var(--color-text)]">
-            Prayers
-          </h2>
-          <p className="mt-1 text-sm text-[var(--color-text)]">{view.headline}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">{view.detail}</p>
+      <Card padding={4}>
+        <div className="flex items-start gap-3">
+          <Moon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-400)]" aria-hidden="true" />
+          <div className="min-w-0">
+            <h2 id="prayer-summary-title" className="text-sm font-semibold text-[var(--color-text)]">
+              Prayers
+            </h2>
+            <p className="mt-1 text-sm text-[var(--color-text)]">{view.headline}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">{view.detail}</p>
+          </div>
         </div>
-      </div>
 
       {view.items.length > 0 && (
         <ul className="mt-4 space-y-2.5">
@@ -34,14 +36,13 @@ export default function PrayerSummaryCard({ summary }) {
                   {item.prayed}/{item.tracked}
                 </span>
               </div>
-              <div
-                className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--color-border)]"
-                role="img"
-                aria-label={`${item.label}: ${item.percent}% of logged days`}
-              >
-                <div
-                  className="h-full rounded-full bg-[var(--color-brand-400)]"
-                  style={{ width: `${item.percent}%` }}
+              <div className="mt-1">
+                <ProgressBar
+                  value={item.percent}
+                  max={100}
+                  label={`${item.label}: ${item.percent}% of logged days`}
+                  isLabelHidden
+                  variant="accent"
                 />
               </div>
             </li>
@@ -54,6 +55,7 @@ export default function PrayerSummaryCard({ summary }) {
           {view.fastText}
         </p>
       )}
+      </Card>
     </section>
   );
 }

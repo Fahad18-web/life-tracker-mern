@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Target, Plus, Trash2, Check } from 'lucide-react';
+import { Target, Plus, Trash2, Check, Circle } from 'lucide-react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import toast from 'react-hot-toast';
 import { getFocus, setFocus, toggleFocusItem } from '../api/focusAPI';
 import { useAuth } from '../contexts/AuthContext';
@@ -86,101 +90,99 @@ export default function DailyFocusBlock({ date: providedDate }) {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-sm text-[var(--color-text-muted)]">
+      <Card padding={5} className="text-sm text-[var(--color-text-muted)]">
         Loading focus…
-      </div>
+      </Card>
     );
   }
 
   return (
     <section
-      className="glass-panel rounded-2xl p-5"
       aria-labelledby="daily-focus-title"
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
-            <Target className="h-4 w-4" />
-          </span>
-          <div>
-            <h2
-              id="daily-focus-title"
-              className="text-sm font-semibold text-[var(--color-text)]"
-            >
-              Daily focus
-            </h2>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Up to {MAX} must-dos · {done}/{items.length || 0} done
-            </p>
+      <Card padding={5}>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-600)]/15 text-[var(--color-brand-400)]">
+              <Target className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="daily-focus-title"
+                className="text-sm font-semibold text-[var(--color-text)]"
+              >
+                Daily focus
+              </h2>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                Up to {MAX} must-dos · {done}/{items.length || 0} done
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <ul className="space-y-2">
-        {items.map((it) => (
-          <li
-            key={it._id || it.text}
-            className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)]/40 px-3 py-2"
-          >
-            <button
-              type="button"
-              disabled={saving || !it._id}
-              onClick={() => handleToggle(it)}
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition ${
-                it.completed
-                  ? 'border-[var(--color-success)] bg-[var(--color-success)]/20 text-[var(--color-success)]'
-                  : 'border-[var(--color-border)] text-[var(--color-text-muted)]'
-              }`}
-              aria-label={it.completed ? 'Mark incomplete' : 'Mark complete'}
-            >
-              {it.completed ? <Check className="h-4 w-4" /> : null}
-            </button>
-            <span
-              className={`min-w-0 flex-1 text-sm ${
-                it.completed
-                  ? 'text-[var(--color-text-muted)] line-through'
-                  : 'text-[var(--color-text)]'
-              }`}
-            >
-              {it.text}
-            </span>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleRemove(it._id)}
-              className="text-[var(--color-text-muted)] hover:text-[var(--color-danger)]"
-              aria-label="Remove focus item"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </li>
-        ))}
-      </ul>
+        <ul className="space-y-2">
+          {items.map((it) => (
+            <li key={it._id || it.text}>
+              <Card variant="muted" padding={2} className="flex min-w-0 items-center gap-2">
+                <IconButton
+                  label={it.completed ? 'Mark incomplete' : 'Mark complete'}
+                  icon={
+                    it.completed
+                      ? <Check className="h-4 w-4" aria-hidden="true" />
+                      : <Circle className="h-4 w-4" aria-hidden="true" />
+                  }
+                  variant={it.completed ? 'primary' : 'secondary'}
+                  size="sm"
+                  isDisabled={saving || !it._id}
+                  onClick={() => handleToggle(it)}
+                />
+                <span
+                  className={`min-w-0 flex-1 break-words text-sm ${
+                    it.completed
+                      ? 'text-[var(--color-text-muted)] line-through'
+                      : 'text-[var(--color-text)]'
+                  }`}
+                >
+                  {it.text}
+                </span>
+                <IconButton
+                  label="Remove focus item"
+                  icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+                  variant="ghost"
+                  size="sm"
+                  isDisabled={saving}
+                  onClick={() => handleRemove(it._id)}
+                />
+              </Card>
+            </li>
+          ))}
+        </ul>
 
       {items.length < MAX && (
-        <form onSubmit={handleAdd} className="mt-3 flex gap-2">
-          <label htmlFor="focus-draft" className="sr-only">
-            New focus item
-          </label>
-          <input
+        <form onSubmit={handleAdd} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+          <TextInput
             id="focus-draft"
+            label="New focus item"
+            isLabelHidden
+            size="md"
+            width="100%"
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            maxLength={120}
+            onChange={(value) => setDraft(value.slice(0, 120))}
             placeholder="e.g. Finish API docs 45 min"
-            disabled={saving}
-            className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand-500)]"
+            isDisabled={saving}
+            containerClassName="min-w-0 flex-1"
           />
-          <button
+          <Button
             type="submit"
-            disabled={saving || !draft.trim()}
-            className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-brand-600)] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            <Plus className="h-4 w-4" />
-            Add
-          </button>
+            label="Add"
+            icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+            variant="primary"
+            size="md"
+            isDisabled={saving || !draft.trim()}
+          />
         </form>
       )}
+      </Card>
     </section>
   );
 }

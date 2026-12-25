@@ -1,5 +1,5 @@
 import { Avatar as AstryxAvatar } from '@astryxdesign/core/Avatar';
-import { getAvatarUrl } from '../config/avatarPresets';
+import { AVATAR_PRESETS } from '../config/avatarPresets';
 
 const SUPPORTED_NUMERIC_SIZES = [16, 20, 24, 32, 36, 40, 48, 60, 64, 72, 96, 128, 144, 180];
 
@@ -11,8 +11,8 @@ function toAstryxSize(size) {
 }
 
 /**
- * DiceBear human avatar or initials fallback, powered by Astryx Avatar.
- * `avatar` = preset id from AVATAR_PRESETS (e.g. "alex"), or null.
+ * Astryx initials avatar. A selected preset supplies the displayed initials;
+ * without one, the user's name is used.
  */
 export default function Avatar({
   avatar,
@@ -21,12 +21,11 @@ export default function Avatar({
   tooltip = false,
   className = ''
 }) {
-  const url = getAvatarUrl(avatar);
+  const preset = AVATAR_PRESETS.find((item) => item.id === avatar);
 
   return (
     <AstryxAvatar
-      src={url || undefined}
-      name={name}
+      name={preset?.label || name}
       size={toAstryxSize(size)}
       shape="circle"
       tooltip={tooltip}
